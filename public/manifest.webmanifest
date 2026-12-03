@@ -1,0 +1,27 @@
+{
+  "name": "Faizan-e-Raza Foundation",
+  "short_name": "Faizan-e-Raza",
+  "description": "Islamic Educational, Literary, Welfare & Audio Portal — Daily Quiz, Library & Community",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#14513D",
+  "background_color": "#FAFAF6",
+  "lang": "ur",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

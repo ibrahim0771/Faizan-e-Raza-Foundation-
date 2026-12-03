@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Registration — Faizan-e-Raza Foundation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sage-green': '#648B68',
+        'deep-emerald': '#14513D',
+        'secondary-green': '#8EAE91',
+        'soft-green': '#EFF5EF',
+        'warm-ivory': '#FAFAF6',
+        'white-surface': '#FFFFFF',
+        'antique-gold': '#C6A568',
+        'antique-gold-soft': '#FFEFD7',
+        'primary-text': '#26352D',
+        'secondary-text': '#526259',
+        'muted-text': '#5A6960',
+        'sage-text': '#416747',
+        'border-subtle': '#E5EBE5',
+        'success': '#14513D',
+        'on-success': '#FFFFFF',
+        'warning': '#90733B',
+        'on-warning': '#070707',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'light-primary': '#14513D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF5EF',
+        'light-on-primary-container': '#14513D',
+        'light-secondary': '#648B68',
+        'light-on-secondary': '#1A1A1A',
+        'light-surface': '#FAFAF6',
+        'light-on-surface': '#26352D',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#EFF5EF',
+        'light-outline': '#E5EBE5',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'arabic': ['"Amiri"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'arabic-lg': ['24px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['18px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'urdu-lg': ['20px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Amiri:wght@400;700&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="bg-light-surface-container border-b border-border-subtle px-4 py-3 flex items-center gap-3 sticky top-0 z-20">
+      <a href="../welfare-overview/WelfareOverview.html" aria-label="Back to Welfare" class="w-9 h-9 rounded-md bg-soft-green text-deep-emerald flex items-center justify-center">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-title-md text-primary-text" data-design-text-token="title-md">Volunteer Registration</h1>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+      <section class="bg-soft-green border border-border-subtle rounded-lg p-4">
+        <h2 class="font-headline text-title-md text-deep-emerald" data-design-text-token="title-md">Serve the Community</h2>
+        <p class="font-body text-body-md text-secondary-text mt-1" data-design-text-token="body-md">
+          Join Faizan-e-Raza Foundation&#39;s relief distribution, educational outreach, and seasonal welfare initiatives.
+        </p>
+      </section>
+
+      <form class="bg-light-surface-container border border-border-subtle rounded-lg p-5 flex flex-col gap-4" onsubmit="event.preventDefault(); document.getElementById(&#39;volConfirm&#39;).classList.remove(&#39;hidden&#39;);">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-primary-text" data-design-text-token="label-lg">Full Name</span>
+          <input type="text" placeholder="Enter your full name" required class="w-full rounded-md border border-border-subtle bg-light-surface px-4 py-3 font-body text-body-md text-primary-text focus:border-deep-emerald focus:ring-1 focus:ring-deep-emerald focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-primary-text" data-design-text-token="label-lg">Phone Number</span>
+          <input type="tel" inputmode="numeric" placeholder="+91 98765 43210" required class="w-full rounded-md border border-border-subtle bg-light-surface px-4 py-3 font-body text-body-md text-primary-text focus:border-deep-emerald focus:ring-1 focus:ring-deep-emerald focus:outline-none">
+        </label>
+
+        <label class="flex items-start gap-3 p-3 rounded-md bg-warm-ivory border border-border-subtle cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 rounded text-deep-emerald focus:ring-deep-emerald">
+          <span class="font-body text-body-md text-primary-text" data-design-text-token="body-md">
+            Notify me and include my name for future welfare &amp; relief initiatives.
+          </span>
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+          <span data-design-text-token="label-lg">Submit Volunteer Request</span>
+        </button>
+      </form>
+
+      <!-- Submission Confirmation -->
+      <div id="volConfirm" class="bg-soft-green border border-deep-emerald rounded-lg p-4 flex items-start gap-3" role="status">
+        <span class="material-symbols-outlined text-deep-emerald text-[22px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+        <div>
+          <h3 class="font-title text-title-md text-deep-emerald" data-design-text-token="title-md">Registration Received</h3>
+          <p class="font-body text-body-md text-primary-text mt-0.5" data-design-text-token="body-md">
+            JazakAllah Khair. Our welfare coordinator will reach out before the next distribution drive.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

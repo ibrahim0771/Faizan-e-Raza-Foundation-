@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Faizan-e-Raza Foundation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sage-green': '#648B68',
+        'deep-emerald': '#14513D',
+        'secondary-green': '#8EAE91',
+        'soft-green': '#EFF5EF',
+        'warm-ivory': '#FAFAF6',
+        'white-surface': '#FFFFFF',
+        'antique-gold': '#C6A568',
+        'antique-gold-soft': '#FFEFD7',
+        'primary-text': '#26352D',
+        'secondary-text': '#526259',
+        'muted-text': '#5A6960',
+        'sage-text': '#416747',
+        'border-subtle': '#E5EBE5',
+        'success': '#14513D',
+        'on-success': '#FFFFFF',
+        'warning': '#90733B',
+        'on-warning': '#070707',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'light-primary': '#14513D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF5EF',
+        'light-on-primary-container': '#14513D',
+        'light-secondary': '#648B68',
+        'light-on-secondary': '#1A1A1A',
+        'light-surface': '#FAFAF6',
+        'light-on-surface': '#26352D',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#EFF5EF',
+        'light-outline': '#E5EBE5',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'arabic': ['"Amiri"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'arabic-lg': ['24px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-md': ['18px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'urdu-lg': ['20px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Amiri:wght@400;700&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between px-page-margin py-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Branding -->
+    <header class="flex flex-col items-center text-center gap-3 pt-4">
+      <div class="w-16 h-16 rounded-lg bg-light-surface-container p-1.5 border border-antique-gold shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-IHP4sWDnIsoenEMKStsAvN3ED3VLs59m42IRXM3cvtI4Nehs6FZ-cOfK4B4Eq5SPrVhzjUFCy9ufmOso0Va-EreR7PSzP9LFgHdaRFjXYpSELIZZu0dmKtS3D8FSJzHzwqnb9iKBRIvqFR4NiyLEpAb8E9WsZV46feZ9Wnwa8o7f3ZaN8KhJhvSR0uANkl7T12tJatx5NPhZPsI8Y7F2IUI1PfJ_Sh8QSCH2c3mMxx90j0DNCmzUUw" alt="Faizan-e-Raza Foundation" class="w-full h-full object-cover rounded-sm">
+      </div>
+      <div>
+        <h1 class="font-headline text-headline-lg text-primary-text" data-design-text-token="headline-lg">Welcome Back</h1>
+        <p class="font-body text-body-md text-secondary-text mt-0.5" data-design-text-token="body-md">
+          Sign in to Faizan-e-Raza Foundation
+        </p>
+      </div>
+    </header>
+
+    <!-- Login Card -->
+    <section class="bg-light-surface-container border border-border-subtle rounded-xl p-5 shadow-[0_2px_10px_rgba(20,81,61,0.04)] flex flex-col gap-4 my-auto">
+      <form class="flex flex-col gap-4" onsubmit="event.preventDefault(); window.location.href=&#39;../home/HomeScreen.html&#39;;">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-lg text-primary-text" data-design-text-token="label-lg">Phone Number or Email</span>
+          <input type="text" placeholder="tariq@example.com or +91 98765 43210" required class="w-full rounded-md border border-border-subtle bg-light-surface px-4 py-3 font-body text-body-md text-primary-text placeholder:text-muted-text focus:border-deep-emerald focus:ring-1 focus:ring-deep-emerald focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-lg text-primary-text" data-design-text-token="label-lg">Password</span>
+            <a href="#forgot" class="font-label text-label-sm text-deep-emerald" data-design-text-token="label-sm">Forgot password?</a>
+          </div>
+          <div class="relative flex items-center">
+            <input id="userPass" type="password" placeholder="Enter your password" required class="w-full rounded-md border border-border-subtle bg-light-surface pl-4 pr-11 py-3 font-body text-body-md text-primary-text placeholder:text-muted-text focus:border-deep-emerald focus:ring-1 focus:ring-deep-emerald focus:outline-none">
+            <button type="button" onclick="const i=document.getElementById(&#39;userPass&#39;); i.type=i.type===&#39;password&#39;?&#39;text&#39;:&#39;password&#39;;" aria-label="Toggle password visibility" class="absolute right-3 text-muted-text">
+              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <button type="submit" class="w-full py-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg mt-1">
+          <span data-design-text-token="label-lg">Sign In</span>
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-border-subtle text-center flex flex-col gap-2">
+        <p class="font-body text-body-md text-secondary-text" data-design-text-token="body-md">
+          New to Faizan-e-Raza?
+          <a href="../create-account/CreateAccount.html" class="font-label text-label-lg text-deep-emerald">Create Account</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer Links -->
+    <footer class="flex flex-col items-center gap-2 text-center">
+      <a href="../home/HomeScreen.html" class="font-label text-label-sm text-secondary-text" data-design-text-token="label-sm">Continue as Guest</a>
+      <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-1 font-label text-label-sm text-deep-emerald" data-design-text-token="label-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">admin_panel_settings</span>
+        <span>Admin Portal Sign In</span>
+      </a>
+    </footer>
+  </main>
+
+
+</body></html>

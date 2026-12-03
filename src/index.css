@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font face definition for Bombay Black heading font with graceful fallbacks */
+@font-face {
+  font-family: 'Bombay Black';
+  src: local('Bombay Black'), local('BombayBlack'), local('Amiri Bold'), local('Amiri');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    font-family: 'Manrope', 'Inter', 'Noto Sans Devanagari', sans-serif;
+    background-color: #FAFAF6;
+    color: #26352D;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  [dir='rtl'] {
+    font-family: 'Noto Nastaliq Urdu', 'Amiri', 'Manrope', sans-serif;
+    direction: rtl;
+    text-align: right;
+  }
+
+  [dir='rtl'] .font-sans-ltr {
+    font-family: 'Manrope', 'Inter', sans-serif;
+    direction: ltr;
+    text-align: left;
+  }
+
+  /* Universal Urdu Typography & Overlap Protections */
+  [dir='rtl'] h1, [dir='rtl'] h2, [dir='rtl'] h3, [dir='rtl'] h4, [dir='rtl'] h5, [dir='rtl'] h6 {
+    font-family: 'Bombay Black', 'Amiri', 'Noto Nastaliq Urdu', serif;
+    line-height: 1.8 !important;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  [dir='rtl'] p, [dir='rtl'] span, [dir='rtl'] label {
+    line-height: 2.1;
+  }
+
+  [dir='rtl'] th, [dir='rtl'] td, [dir='rtl'] button, [dir='rtl'] select, [dir='rtl'] input {
+    line-height: 1.9;
+  }
+}
+
+/* Specific font utility classes */
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 2.3;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.font-urdu-heading {
+  font-family: 'Bombay Black', 'Amiri', 'Noto Nastaliq Urdu', serif;
+  line-height: 1.75;
+  letter-spacing: -0.015em;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  line-height: 1.9;
+}
+
+.font-hindi {
+  font-family: 'Noto Sans Devanagari', 'Manrope', sans-serif;
+  line-height: 1.65;
+}
+
+/* RTL layout helpers preventing text clipping */
+.urdu-card-pad {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+[dir='rtl'] .badge-urdu {
+  line-height: 1.6;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAFAF6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8EAE91;
+  border-radius: 9999px;
+}
+
+/* Smooth range input styling */
+input[type='range'].sage-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #EFF5EF;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type='range'].sage-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #14513D;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(20, 81, 61, 0.25);
+  cursor: pointer;
+}
