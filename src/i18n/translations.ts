@@ -141,6 +141,10 @@ export interface TranslationDict {
   certificatesLabel: string;
   recoveryCodeLabel: string;
   restoreWithCode: string;
+  aboutUsDesc: string;
+  awardsDesc: string;
+  welfareDesc: string;
+  contactDesc: string;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
@@ -286,6 +290,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     certificatesLabel: 'Certificates',
     recoveryCodeLabel: 'Identity Recovery Code',
     restoreWithCode: 'Have a Recovery Code?',
+    aboutUsDesc: 'Foundation mission, leadership & educational vision',
+    awardsDesc: 'Annual shields, certificates & position holders',
+    welfareDesc: 'Community relief drives, volunteers & aid requests',
+    contactDesc: 'Send religious queries, feedback or inquiries',
   },
   ur: {
     appName: 'فیضانِ رضا فاؤنڈیشن',
@@ -429,6 +437,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     certificatesLabel: 'اسناد و سرٹیفکیٹس',
     recoveryCodeLabel: 'شناخت ریکوری کوڈ',
     restoreWithCode: 'کیا آپ کے پاس ریکوری کوڈ ہے؟',
+    aboutUsDesc: 'فاؤنڈیشن کا تعارف، قیادت اور تعلیمی و اصلاحی مقاصد',
+    awardsDesc: 'سالانہ انعامات، اسناد، شیلڈز اور پوزیشن ہولڈرز',
+    welfareDesc: 'فلاحی مہمات، رضاکارانہ شمولیت اور امدادی خدمات',
+    contactDesc: 'شرعی و تعلیمی سوالات، مشورے اور رابطہ فارم',
   },
   ar: {
     appName: 'مؤسسة فيضانِ رضا',
@@ -571,6 +583,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     certificatesLabel: 'الشهادات',
     recoveryCodeLabel: 'رمز استرداد الهوية',
     restoreWithCode: 'هل لديك رمز استرداد؟',
+    aboutUsDesc: 'رسالة المؤسسة والقيادة والرؤية التعليمية والإصلاحية',
+    awardsDesc: 'الجوائز السنوية والشهادات وأصحاب المراكز الأولى',
+    welfareDesc: 'حملات الإغاثة المجتمعية والتطوع وطلبات المساعدة',
+    contactDesc: 'أرسل استفساراتك الدينية أو التعليمية أو ملاحظاتك',
   },
   hi: {
     appName: 'फ़ैज़ान-ए-रज़ा फ़ाउंडेशन',
@@ -714,5 +730,9 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     certificatesLabel: 'प्रमाणपत्र',
     recoveryCodeLabel: 'पहचान रिकवरी कोड',
     restoreWithCode: 'क्या आपके पास रिकवरी कोड है?',
+    aboutUsDesc: 'फ़ाउंडेशन का परिचय, नेतृत्व और शैक्षिक उद्देश्य',
+    awardsDesc: 'वार्षिक सम्मान, प्रमाणपत्र और शीर्ष स्थान प्राप्तकर्ता',
+    welfareDesc: 'सामुदायिक राहत अभियान, स्वयंसेवा और सहायता अनुरोध',
+    contactDesc: 'धार्मिक व शैक्षिक प्रश्न, सुझाव या पूछताछ भेजें',
   },
 };

@@ -57,9 +57,9 @@ export const WelcomeScreen: React.FC = () => {
   };
 
   return (
-    <main className="min-h-screen w-full bg-warm-ivory text-primary-text flex flex-col justify-between px-4 py-8 selection:bg-soft-green selection:text-deep-emerald">
+    <main className="min-h-screen w-full islamic-bg-canvas text-primary-text flex flex-col justify-between px-4 py-8 selection:bg-soft-green selection:text-deep-emerald">
       {/* Top Language Selector Bar */}
-      <div className="max-w-md w-full mx-auto flex items-center justify-between gap-2">
+      <div className="relative z-10 max-w-md w-full mx-auto flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-sage-text inline-flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-antique-gold" />
           <span>{t.appShortName}</span>
@@ -88,7 +88,7 @@ export const WelcomeScreen: React.FC = () => {
       </div>
 
       {/* Main Welcome Card */}
-      <div className="max-w-md w-full mx-auto my-auto py-6 flex flex-col gap-6">
+      <div className="relative z-10 max-w-md w-full mx-auto my-auto py-6 flex flex-col gap-6">
         <header className="flex flex-col items-center text-center gap-3">
           <div className="w-20 h-20 rounded-banner bg-white-surface p-2 border border-antique-gold shadow-card flex items-center justify-center">
             <img
@@ -204,7 +204,7 @@ export const WelcomeScreen: React.FC = () => {
         )}
       </div>
 
-      <footer className="max-w-md w-full mx-auto text-center text-[11px] text-muted-text">
+      <footer className="relative z-10 max-w-md w-full mx-auto text-center text-[11px] text-muted-text">
         {branding.foundationName} • {t.subtitle}
       </footer>
     </main>

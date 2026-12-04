@@ -189,10 +189,10 @@ export const AdminShell: React.FC<AdminShellProps> = ({
     <div
       dir={adminIsRtl ? 'rtl' : 'ltr'}
       lang={adminLanguage}
-      className="min-h-screen flex bg-warm-ivory text-primary-text"
+      className="min-h-screen flex islamic-bg-canvas text-primary-text"
     >
       {/* Desktop Left/Right Sidebar */}
-      <aside className="w-64 bg-white-surface border-e border-border-subtle hidden lg:block sticky top-0 h-screen shrink-0">
+      <aside className="relative z-10 w-64 bg-white-surface/95 border-e border-border-subtle hidden lg:block sticky top-0 h-screen shrink-0">
         {SidebarContent}
       </aside>
 
@@ -215,8 +215,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white-surface border-b border-border-subtle px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+        <header className="bg-white-surface/95 border-b border-border-subtle px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

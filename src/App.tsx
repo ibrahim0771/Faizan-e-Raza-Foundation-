@@ -1,5 +1,5 @@
 import React from 'react';
-import { ADMIN_PORTAL_PATH, AppProvider, useApp } from './context/AppContext';
+import { AppProvider, detectAdminRoute, useApp } from './context/AppContext';
 import { ToastBanner } from './components/Shell';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -58,10 +58,8 @@ import { AdminLoginScreen } from './screens/AdminLoginScreen';
 const ScreenRouter: React.FC = () => {
   const { screen, isAdminAuthenticated, isAdminRoute, participant } = useApp();
 
-  // Separate Admin Portal Route Gate (/secure-admin-portal)
-  const isAtAdminUrl =
-    isAdminRoute ||
-    (typeof window !== 'undefined' && window.location.pathname.startsWith(ADMIN_PORTAL_PATH));
+  // Separate Admin Portal Route Gate (/secure-admin-portal or #/secure-admin-portal)
+  const isAtAdminUrl = isAdminRoute || detectAdminRoute();
 
   if (screen.startsWith('admin-') || isAtAdminUrl) {
     if (!isAdminAuthenticated) {

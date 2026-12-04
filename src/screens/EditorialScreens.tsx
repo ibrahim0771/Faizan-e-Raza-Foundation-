@@ -184,9 +184,9 @@ export const PoetryCategoriesScreen: React.FC = () => {
       <div className="flex flex-col gap-6">
         {/* Paper-like Ornamental Literary Banner */}
         <section className="bg-white-surface border border-antique-gold/60 rounded-banner p-6 text-center shadow-paper flex flex-col gap-2">
-          <p className="font-urdu text-2xl text-deep-emerald" dir="rtl" lang="ur">
+          <h2 className="font-urdu-heading text-2xl text-deep-emerald" dir="rtl" lang="ur">
             حمدِ باری، نعتِ رسول ﷺ اور اصلاحی کلام
-          </p>
+          </h2>
           <p className="text-sm text-secondary-text">
             A curated treasury of classical Urdu devotional &amp; reformative poetry.
           </p>
@@ -264,9 +264,9 @@ export const PoetryCategoriesScreen: React.FC = () => {
               >
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
                   <span className="text-xs font-semibold text-sage-text">{poem.category}</span>
-                  <p className="font-urdu text-lg text-deep-emerald truncate" dir="rtl" lang="ur">
+                  <h4 className="font-urdu-heading text-lg text-deep-emerald truncate" dir="rtl" lang="ur">
                     {poem.titleUr}
-                  </p>
+                  </h4>
                   <p className="text-xs text-muted-text truncate">{poem.poetEn}</p>
                 </div>
                 <span className="w-10 h-10 rounded-control bg-warm-ivory border border-antique-gold/40 text-deep-emerald flex items-center justify-center shrink-0">
@@ -322,7 +322,7 @@ export const PoetryReadingScreen: React.FC = () => {
             <span dir="ltr" className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary-text">
               DURAR-E-SUKHAN • {poem.category}
             </span>
-            <h2 className="font-urdu text-2xl sm:text-3xl text-deep-emerald mt-1">
+            <h2 className="font-urdu-heading text-2xl sm:text-3xl text-deep-emerald mt-1">
               {poem.titleUr}
             </h2>
             <p className="font-urdu text-base text-muted-text">{poem.poetUr}</p>

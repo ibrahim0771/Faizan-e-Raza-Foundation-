@@ -57,128 +57,161 @@ export const HomeScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Top Desktop Grid: Featured Daily Study & Quiz + Quick Community Shortcuts */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* Featured Daily Study & Quiz Card (Al-Quran Pro inspired sage/emerald depth) */}
-          <section className="lg:col-span-7 bg-deep-emerald text-white rounded-banner p-5 sm:p-6 relative overflow-hidden shadow-featured flex flex-col justify-between gap-4">
-            <svg
-              className="absolute end-0 top-0 h-full w-44 opacity-15 pointer-events-none"
-              viewBox="0 0 160 180"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="120" cy="40" r="70" stroke="#C6A568" strokeWidth="1.5" />
-              <circle cx="120" cy="40" r="48" stroke="#EFF5EF" strokeWidth="1" />
-              <rect
-                x="88"
-                y="8"
-                width="64"
-                height="64"
-                transform="rotate(45 120 40)"
-                stroke="#C6A568"
-                strokeWidth="0.9"
-              />
-            </svg>
+        {/* Top Hero: Featured Daily Study & Quiz */}
+        <section className="bg-deep-emerald text-white rounded-banner p-5 sm:p-7 relative overflow-hidden shadow-featured flex flex-col justify-between gap-4">
+          <svg
+            className="absolute end-0 top-0 h-full w-44 opacity-15 pointer-events-none"
+            viewBox="0 0 160 180"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="120" cy="40" r="70" stroke="#C6A568" strokeWidth="1.5" />
+            <circle cx="120" cy="40" r="48" stroke="#EFF5EF" strokeWidth="1" />
+            <rect
+              x="88"
+              y="8"
+              width="64"
+              height="64"
+              transform="rotate(45 120 40)"
+              stroke="#C6A568"
+              strokeWidth="0.9"
+            />
+          </svg>
 
-            <div className="relative z-10 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-green/40 text-white text-xs font-semibold tabular-nums">
-                  {t.sessionLabel} #{quiz.sessionNumber} • {t.silsilaLabel} {quiz.silsilaNumber}
-                </span>
-                <span className="text-xs font-medium text-antique-gold-soft">{quiz.schedule}</span>
-              </div>
-
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white font-urdu-heading leading-snug">{t.dailyStudyQuiz}</h3>
-                <p className="text-sm text-soft-green mt-1 leading-relaxed">
-                  {quiz.bookName} ({quiz.pages}) • {quiz.topic}
-                </p>
-              </div>
-            </div>
-
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-sage-green/35">
-              <span className="text-xs font-medium text-soft-green tabular-nums">
-                {sessionParticipantCount} {t.participantsToday}
+          <div className="relative z-10 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-green/40 text-white text-xs font-semibold tabular-nums">
+                {t.sessionLabel} #{quiz.sessionNumber} • {t.silsilaLabel} {quiz.silsilaNumber}
               </span>
-              <button
-                type="button"
-                onClick={() => navigate(userSubmission ? 'quiz-submitted' : 'daily-quiz')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-white-surface text-deep-emerald text-sm font-semibold hover:bg-soft-green transition-colors"
-              >
-                <span>{userSubmission ? t.viewSubmitted : t.startQuiz}</span>
-                <ForwardArrow className="w-4 h-4" />
-              </button>
-            </div>
-          </section>
-
-          {/* 4 Key Community Pillars (Minimal Icon-Based Shortcuts) */}
-          <section className="lg:col-span-5 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-primary-text">{t.quickAccess}</h3>
-              <button
-                type="button"
-                onClick={() => navigate('profile')}
-                className="text-xs font-semibold text-deep-emerald hover:underline"
-              >
-                {t.allServices}
-              </button>
+              <span className="text-xs font-medium text-antique-gold-soft">{quiz.schedule}</span>
             </div>
 
-            <div className="grid grid-cols-4 lg:grid-cols-2 gap-2.5 flex-1">
-              <button
-                type="button"
-                onClick={() => navigate('introduction')}
-                className="bg-white-surface border border-border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-2 shadow-card hover:bg-soft-green transition-colors"
-              >
-                <span className="w-10 h-10 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center">
-                  <Landmark className="w-5 h-5" strokeWidth={1.8} />
-                </span>
-                <span className="text-xs font-semibold text-primary-text leading-tight">
-                  {t.aboutUs}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('awards')}
-                className="bg-white-surface border border-border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-2 shadow-card hover:bg-soft-green transition-colors"
-              >
-                <span className="w-10 h-10 rounded-control bg-antique-gold-soft text-primary-text border border-antique-gold/40 flex items-center justify-center">
-                  <Award className="w-5 h-5 text-[#90733B]" strokeWidth={1.8} />
-                </span>
-                <span className="text-xs font-semibold text-primary-text leading-tight">
-                  {t.awards}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('welfare')}
-                className="bg-white-surface border border-border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-2 shadow-card hover:bg-soft-green transition-colors"
-              >
-                <span className="w-10 h-10 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center">
-                  <HeartHandshake className="w-5 h-5" strokeWidth={1.8} />
-                </span>
-                <span className="text-xs font-semibold text-primary-text leading-tight">
-                  {t.welfare}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('contact')}
-                className="bg-white-surface border border-border-subtle rounded-card p-3 flex flex-col items-center justify-center text-center gap-2 shadow-card hover:bg-soft-green transition-colors"
-              >
-                <span className="w-10 h-10 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center">
-                  <Mail className="w-5 h-5" strokeWidth={1.8} />
-                </span>
-                <span className="text-xs font-semibold text-primary-text leading-tight">
-                  {t.contact}
-                </span>
-              </button>
+            <div>
+              <h3 className="text-xl sm:text-2xl font-bold text-white font-urdu-heading leading-snug">
+                {t.dailyStudyQuiz}
+              </h3>
+              <p className="text-sm text-soft-green mt-1 leading-relaxed">
+                {quiz.bookName} ({quiz.pages}) • {quiz.topic}
+              </p>
             </div>
-          </section>
-        </div>
+          </div>
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-sage-green/35">
+            <span className="text-xs font-medium text-soft-green tabular-nums">
+              {sessionParticipantCount} {t.participantsToday}
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate(userSubmission ? 'quiz-submitted' : 'daily-quiz')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-white-surface text-deep-emerald text-sm font-semibold hover:bg-soft-green transition-colors"
+            >
+              <span>{userSubmission ? t.viewSubmitted : t.startQuiz}</span>
+              <ForwardArrow className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+
+        {/* 4 Key Community Pillars (Big Cards: About Us, Awards, Welfare, Contact) */}
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+              {t.quickAccess}
+            </h3>
+            <button
+              type="button"
+              onClick={() => navigate('profile')}
+              className="text-xs font-semibold text-deep-emerald hover:underline"
+            >
+              {t.allServices}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button
+              type="button"
+              onClick={() => navigate('introduction')}
+              className="bg-white-surface border border-border-subtle rounded-card p-5 sm:p-6 flex items-start justify-between gap-4 text-start shadow-card hover:border-sage-green hover:bg-soft-green/40 transition-colors"
+            >
+              <div className="flex items-start gap-4 min-w-0">
+                <span className="w-12 h-12 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center shrink-0">
+                  <Landmark className="w-6 h-6" strokeWidth={1.8} />
+                </span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+                    {t.aboutUs}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
+                    {t.aboutUsDesc}
+                  </p>
+                </div>
+              </div>
+              <ForwardChevron className="w-5 h-5 text-muted-text shrink-0 mt-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('awards')}
+              className="bg-white-surface border border-border-subtle rounded-card p-5 sm:p-6 flex items-start justify-between gap-4 text-start shadow-card hover:border-antique-gold hover:bg-antique-gold-soft/25 transition-colors"
+            >
+              <div className="flex items-start gap-4 min-w-0">
+                <span className="w-12 h-12 rounded-control bg-antique-gold-soft text-primary-text border border-antique-gold/40 flex items-center justify-center shrink-0">
+                  <Award className="w-6 h-6 text-[#90733B]" strokeWidth={1.8} />
+                </span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+                    {t.awards}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
+                    {t.awardsDesc}
+                  </p>
+                </div>
+              </div>
+              <ForwardChevron className="w-5 h-5 text-muted-text shrink-0 mt-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('welfare')}
+              className="bg-white-surface border border-border-subtle rounded-card p-5 sm:p-6 flex items-start justify-between gap-4 text-start shadow-card hover:border-sage-green hover:bg-soft-green/40 transition-colors"
+            >
+              <div className="flex items-start gap-4 min-w-0">
+                <span className="w-12 h-12 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center shrink-0">
+                  <HeartHandshake className="w-6 h-6" strokeWidth={1.8} />
+                </span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+                    {t.welfare}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
+                    {t.welfareDesc}
+                  </p>
+                </div>
+              </div>
+              <ForwardChevron className="w-5 h-5 text-muted-text shrink-0 mt-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('contact')}
+              className="bg-white-surface border border-border-subtle rounded-card p-5 sm:p-6 flex items-start justify-between gap-4 text-start shadow-card hover:border-sage-green hover:bg-soft-green/40 transition-colors"
+            >
+              <div className="flex items-start gap-4 min-w-0">
+                <span className="w-12 h-12 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center shrink-0">
+                  <Mail className="w-6 h-6" strokeWidth={1.8} />
+                </span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+                    {t.contact}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
+                    {t.contactDesc}
+                  </p>
+                </div>
+              </div>
+              <ForwardChevron className="w-5 h-5 text-muted-text shrink-0 mt-1" />
+            </button>
+          </div>
+        </section>
 
         {/* Dedicated Quiz Leaderboard Section */}
         <QuizLeaderboardSection />

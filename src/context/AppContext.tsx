@@ -240,9 +240,13 @@ function saveStored<T>(key: string, value: T) {
   }
 }
 
-function detectAdminRoute(): boolean {
+export function detectAdminRoute(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.location.pathname.startsWith(ADMIN_PORTAL_PATH);
+  const pathMatch = window.location.pathname.replace(/\/+$/, '').startsWith(ADMIN_PORTAL_PATH);
+  const hashMatch = window.location.hash.startsWith(`#${ADMIN_PORTAL_PATH}`);
+  const queryMatch =
+    new URLSearchParams(window.location.search).get('portal') === 'secure-admin-portal';
+  return pathMatch || hashMatch || queryMatch;
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -384,20 +388,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     init();
 
-    const handlePopState = () => {
+    const handleRouteChange = () => {
       const adminPath = detectAdminRoute();
       setIsAdminRoute(adminPath);
       if (adminPath) {
-        setScreen(isAdminAuthenticated ? 'admin-dashboard' : 'admin-login');
+        const localAuth = localStorage.getItem('faizan_admin_auth') === 'true';
+        setScreen(localAuth ? 'admin-dashboard' : 'admin-login');
       } else {
         setScreen((prev) => (prev.startsWith('admin-') ? 'home' : prev));
       }
     };
 
-    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
     return () => {
       mounted = false;
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
     };
   }, []);
 
@@ -550,16 +557,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Strictly block unauthorized participant navigation into any admin-* route
     if (next.startsWith('admin-')) {
       if (!isAdminAuthenticated && next !== 'admin-login') {
-        showToast('Unauthorized: Admin access denied.', 'error');
-        if (window.location.pathname.startsWith(ADMIN_PORTAL_PATH)) {
+        showToast(adminT.toastUnauthorized, 'error');
+        if (detectAdminRoute()) {
           setScreen('admin-login');
         } else {
           setScreen('home');
         }
         return;
       }
-      if (!window.location.pathname.startsWith(ADMIN_PORTAL_PATH)) {
-        // Redirect normal public visitors away if not in /secure-admin-portal
+      if (!detectAdminRoute()) {
         if (!isAdminAuthenticated) {
           setScreen('home');
           return;
@@ -567,7 +573,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         window.history.pushState({}, '', ADMIN_PORTAL_PATH);
         setIsAdminRoute(true);
       }
-    } else if (window.location.pathname.startsWith(ADMIN_PORTAL_PATH)) {
+    } else if (detectAdminRoute()) {
       window.history.pushState({}, '', '/');
       setIsAdminRoute(false);
     }

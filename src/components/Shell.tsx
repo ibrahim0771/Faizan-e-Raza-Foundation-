@@ -104,9 +104,9 @@ export const PublicShell: React.FC<PublicShellProps> = ({
   const BackIcon = isRtl ? ChevronRight : ChevronLeft;
 
   return (
-    <div className="min-h-screen bg-warm-ivory text-primary-text flex flex-col lg:flex-row">
+    <div className="min-h-screen islamic-bg-canvas text-primary-text flex flex-col lg:flex-row">
       {/* Desktop / Tablet Left Navigation Rail */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:justify-between bg-white-surface border-e border-border-subtle p-5 sticky top-0 h-screen shrink-0">
+      <aside className="relative z-10 hidden lg:flex lg:w-72 lg:flex-col lg:justify-between bg-white-surface/95 border-e border-border-subtle p-5 sticky top-0 h-screen shrink-0">
         <div className="flex flex-col gap-6 overflow-y-auto">
           <button
             type="button"
@@ -119,7 +119,7 @@ export const PublicShell: React.FC<PublicShellProps> = ({
               className="w-11 h-11 rounded-control object-cover border border-border-subtle bg-warm-ivory shrink-0"
             />
             <div className="min-w-0">
-              <p className="font-bold text-base text-primary-text truncate group-hover:text-deep-emerald transition-colors">
+              <p className="font-bold text-base text-primary-text urdu-heading truncate group-hover:text-deep-emerald transition-colors">
                 {t.appShortName}
               </p>
               <p className="text-xs text-muted-text truncate">{t.subtitle}</p>
@@ -195,9 +195,9 @@ export const PublicShell: React.FC<PublicShellProps> = ({
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 pb-24 lg:pb-10">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-24 lg:pb-10">
         {/* Top App Header */}
-        <header className="bg-white-surface border-b border-border-subtle px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+        <header className="bg-white-surface/95 border-b border-border-subtle px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             {showBack ? (
               <button

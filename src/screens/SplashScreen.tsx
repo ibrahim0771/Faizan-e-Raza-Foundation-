@@ -75,9 +75,9 @@ export const SplashScreen: React.FC = () => {
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             {branding.foundationName}
           </h1>
-          <p className="font-urdu text-xl text-antique-gold-soft" dir="rtl" lang="ur">
+          <h2 className="font-urdu-heading text-xl text-antique-gold-soft" dir="rtl" lang="ur">
             فیضانِ رضا فاؤنڈیشن
-          </p>
+          </h2>
           <p className="text-sm sm:text-base text-soft-green max-w-xs mx-auto leading-relaxed">
             {t.subtitle}
           </p>

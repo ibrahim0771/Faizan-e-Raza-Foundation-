@@ -21,9 +21,9 @@ export const FoundationIntroScreen: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-bold text-primary-text">
               {branding.foundationName}
             </h2>
-            <p className="font-urdu text-lg text-deep-emerald mt-1" dir="rtl" lang="ur">
+            <h3 className="font-urdu-heading text-lg text-deep-emerald mt-1" dir="rtl" lang="ur">
               فیضانِ رضا فاؤنڈیشن
-            </p>
+            </h3>
           </div>
           <p className="text-sm sm:text-base text-secondary-text max-w-2xl leading-relaxed">
             {intro.about}

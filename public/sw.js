@@ -2,8 +2,14 @@
 // Caches static shell resources safely while NEVER touching IndexedDB or localStorage
 // so permanent participant identity & Supabase Auth sessions survive normal PWA updates.
 
-const CACHE_NAME = 'faizan-e-raza-shell-v2';
-const CORE_ASSETS = ['/', '/index.html', '/logo.png', '/manifest.webmanifest'];
+const CACHE_NAME = 'faizan-e-raza-shell-v3';
+const CORE_ASSETS = [
+  '/',
+  '/index.html',
+  '/logo.png',
+  '/islamic-pattern-bg.jpg',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

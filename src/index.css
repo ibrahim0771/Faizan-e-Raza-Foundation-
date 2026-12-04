@@ -2,11 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Font face definition for Bombay Black heading font with graceful fallbacks */
+/* Font face definition for Bombay Black heading font with broad aliases and fallbacks */
 @font-face {
   font-family: 'Bombay Black';
-  src: local('Bombay Black'), local('BombayBlack'), local('Amiri Bold'), local('Amiri');
-  font-weight: 700 900;
+  src:
+    local('Bombay Black'),
+    local('BombayBlack'),
+    local('Bombay-Black'),
+    local('Bombay Black Regular'),
+    local('Bombay'),
+    local('Amiri Bold'),
+    local('Amiri');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -26,44 +33,70 @@
     text-align: right;
   }
 
+  [dir='rtl'][lang='ar'] {
+    font-family: 'Amiri', 'Noto Naskh Arabic', 'Manrope', sans-serif;
+  }
+
   [dir='rtl'] .font-sans-ltr {
     font-family: 'Manrope', 'Inter', sans-serif;
     direction: ltr;
     text-align: left;
   }
 
-  /* Universal Urdu Typography & Overlap Protections */
-  [dir='rtl'] h1, [dir='rtl'] h2, [dir='rtl'] h3, [dir='rtl'] h4, [dir='rtl'] h5, [dir='rtl'] h6 {
-    font-family: 'Bombay Black', 'Amiri', 'Noto Nastaliq Urdu', serif;
-    line-height: 1.8 !important;
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-    letter-spacing: -0.01em;
-  }
-
-  [dir='rtl'] p, [dir='rtl'] span, [dir='rtl'] label {
+  [dir='rtl'] p,
+  [dir='rtl'] span,
+  [dir='rtl'] label {
     line-height: 2.1;
   }
 
-  [dir='rtl'] th, [dir='rtl'] td, [dir='rtl'] button, [dir='rtl'] select, [dir='rtl'] input {
+  [dir='rtl'] th,
+  [dir='rtl'] td,
+  [dir='rtl'] button,
+  [dir='rtl'] select,
+  [dir='rtl'] input {
     line-height: 1.9;
   }
 }
 
-/* Specific font utility classes */
+/* Dedicated subtle Islamic geometric background canvas layer */
+.islamic-bg-canvas {
+  position: relative;
+  background-color: #FAFAF6;
+}
+
+.islamic-bg-canvas::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(250, 250, 246, 0.36), rgba(250, 250, 246, 0.48)),
+    url('/islamic-pattern-bg.jpg');
+  background-repeat: repeat;
+  background-position: top center;
+  background-size: 480px auto;
+  opacity: 0.72;
+}
+
+@media (min-width: 768px) {
+  .islamic-bg-canvas::before {
+    background-size: 680px auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .islamic-bg-canvas::before {
+    background-size: 820px auto;
+  }
+}
+
+/* Body & reading Urdu / Arabic / Hindi typography */
 .font-urdu {
   font-family: 'Noto Nastaliq Urdu', serif;
   line-height: 2.3;
   padding-top: 2px;
   padding-bottom: 2px;
-}
-
-.font-urdu-heading {
-  font-family: 'Bombay Black', 'Amiri', 'Noto Nastaliq Urdu', serif;
-  line-height: 1.75;
-  letter-spacing: -0.015em;
-  padding-top: 3px;
-  padding-bottom: 3px;
 }
 
 .font-arabic {
@@ -74,6 +107,22 @@
 .font-hindi {
   font-family: 'Noto Sans Devanagari', 'Manrope', sans-serif;
   line-height: 1.65;
+}
+
+/* Enforce Bombay Black on ALL Urdu headings across the entire application */
+[lang='ur'] h1,
+[lang='ur'] h2,
+[lang='ur'] h3,
+[lang='ur'] h4,
+[lang='ur'] h5,
+[lang='ur'] h6,
+[lang='ur'] .urdu-heading,
+.font-urdu-heading {
+  font-family: 'Bombay Black', 'Amiri', 'Noto Nastaliq Urdu', serif !important;
+  line-height: 1.85 !important;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  letter-spacing: -0.01em;
 }
 
 /* RTL layout helpers preventing text clipping */
