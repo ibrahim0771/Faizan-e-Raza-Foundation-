@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
+  Clock,
   Feather,
-  FileText,
+  Search,
   Share2,
-  X,
+  Star,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PublicShell } from '../components/Shell';
-import { PoetryCategory } from '../types/app';
+import { resolveBookCoverUrl } from '../lib/bookService';
+import { BookItem, LanguageCode, PoetryCategory } from '../types/app';
 
 export const ArticlesListScreen: React.FC = () => {
   const { articles, setSelectedArticleId, navigate, t, isRtl } = useApp();
@@ -356,13 +358,156 @@ export const PoetryReadingScreen: React.FC = () => {
   );
 };
 
-export const BooksLibraryScreen: React.FC = () => {
-  const { books, setSelectedBookId, navigate, t } = useApp();
-  const [catFilter, setCatFilter] = useState('All Books');
+const BookCoverImg: React.FC<{ book: BookItem; className: string }> = ({
+  book,
+  className,
+}) => {
+  const [src, setSrc] = useState(book.coverUrl);
 
-  const categories = ['All Books', ...Array.from(new Set(books.map((b) => b.category)))];
-  const filtered =
-    catFilter === 'All Books' ? books : books.filter((b) => b.category === catFilter);
+  useEffect(() => {
+    let active = true;
+    resolveBookCoverUrl(book).then((resolved) => {
+      if (active && resolved) setSrc(resolved);
+    });
+    return () => {
+      active = false;
+    };
+  }, [book]);
+
+  if (!src) {
+    return (
+      <div
+        className={`${className} bg-soft-green border border-border-subtle flex items-center justify-center text-deep-emerald`}
+      >
+        <BookOpen className="w-6 h-6" />
+      </div>
+    );
+  }
+  return <img src={src} alt={book.title} className={className} />;
+};
+
+export const BooksLibraryScreen: React.FC = () => {
+  const {
+    books,
+    setSelectedBookId,
+    openBookReader,
+    readingProgressMap,
+    navigate,
+    t,
+    language,
+  } = useApp();
+  const [catFilter, setCatFilter] = useState('All Books');
+  const [langFilter, setLangFilter] = useState<'all' | LanguageCode>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const isUrdu = language === 'ur';
+  const headingCls = isUrdu ? 'font-urdu-heading leading-[1.85] py-0.5' : '';
+
+  const langLabel = (code?: LanguageCode) => {
+    if (code === 'ar') return t.langArabic;
+    if (code === 'en') return t.langEnglish;
+    if (code === 'hi') return t.langHindi;
+    return t.langUrdu;
+  };
+
+  // Ordinary participants see only published books
+  const publishedBooks = books.filter((b) => b.isPublished !== false);
+  const categories = ['All Books', ...Array.from(new Set(publishedBooks.map((b) => b.category)))];
+
+  const continueReadingItems = publishedBooks
+    .filter((b) => Boolean(readingProgressMap[b.id]))
+    .sort((a, b) =>
+      (readingProgressMap[b.id]?.updatedAt || '').localeCompare(
+        readingProgressMap[a.id]?.updatedAt || ''
+      )
+    );
+
+  const bookmarkedBooks = publishedBooks.filter(
+    (b) => (readingProgressMap[b.id]?.bookmarks?.length || 0) > 0
+  );
+
+  const featuredBooks = publishedBooks.filter((b) => b.isFeatured);
+  const recentlyAdded = [...publishedBooks]
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+    .slice(0, 6);
+
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = publishedBooks.filter((b) => {
+    const matchesCat = catFilter === 'All Books' || b.category === catFilter;
+    const matchesLang = langFilter === 'all' || (b.language || 'ur') === langFilter;
+    const matchesQuery =
+      !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    return matchesCat && matchesLang && matchesQuery;
+  });
+
+  const renderBookCard = (book: BookItem) => {
+    const prog = readingProgressMap[book.id];
+    const pct =
+      prog && prog.totalPages > 0 ? Math.round((prog.lastPage / prog.totalPages) * 100) : 0;
+
+    return (
+      <article
+        key={book.id}
+        className="bg-white-surface border border-border-subtle rounded-card p-4 flex gap-4 shadow-card hover:border-sage-green transition-colors"
+      >
+        <BookCoverImg
+          book={book}
+          className="w-20 h-28 rounded-lg object-cover border border-border-subtle shrink-0"
+        />
+        <div className="flex flex-col justify-between flex-1 min-w-0">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-deep-emerald">{book.category}</span>
+              <span className="px-1.5 py-0.5 rounded bg-soft-green text-deep-emerald text-[10px] font-semibold">
+                {langLabel(book.language)}
+              </span>
+              {book.isFeatured && (
+                <Star className="w-3.5 h-3.5 text-antique-gold fill-current shrink-0" />
+              )}
+            </div>
+            <h3 className={`text-base font-bold text-primary-text line-clamp-2 ${headingCls}`}>
+              {book.title}
+            </h3>
+            <p className="text-xs text-muted-text truncate">{book.author}</p>
+            {prog && (
+              <div className="pt-1 space-y-1">
+                <div className="h-1.5 rounded-full bg-soft-green overflow-hidden">
+                  <div className="h-full bg-deep-emerald" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="text-[11px] text-deep-emerald font-medium">
+                  {t.lastReadPageLabel}: {prog.lastPage}/{prog.totalPages}
+                  {prog.bookmarks.length > 0
+                    ? ` • ${prog.bookmarks.length} ${t.bookmarksCountLabel}`
+                    : ''}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-3">
+            <button
+              type="button"
+              onClick={() => openBookReader(book.id)}
+              className="px-3 py-1.5 rounded-control bg-deep-emerald text-white text-xs font-semibold hover:bg-deep-emerald/90 inline-flex items-center gap-1.5 transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>{prog ? t.resumeReadingBtn : t.openReaderBtn}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedBookId(book.id);
+                navigate('book-detail');
+              }}
+              className="px-2.5 py-1.5 rounded-control bg-soft-green text-deep-emerald text-xs font-semibold hover:bg-sage-green/25 transition-colors"
+            >
+              {t.openBook}
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <PublicShell
@@ -371,7 +516,35 @@ export const BooksLibraryScreen: React.FC = () => {
       subtitle="Digital Islamic Library"
       showBack
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
+        {/* Search & Language Filter */}
+        <section className="bg-white-surface border border-border-subtle rounded-card p-3.5 shadow-card grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="relative md:col-span-8">
+            <Search className="w-4 h-4 text-secondary-text absolute top-1/2 -translate-y-1/2 start-3.5" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t.searchBooksPlaceholder}
+              className="w-full rounded-control border border-border-subtle ps-10 pe-3 py-2.5 text-sm bg-warm-ivory/60 focus:outline-none focus:border-sage-green"
+            />
+          </div>
+          <div className="md:col-span-4">
+            <select
+              value={langFilter}
+              onChange={(e) => setLangFilter(e.target.value as 'all' | LanguageCode)}
+              className="w-full rounded-control border border-border-subtle px-3 py-2.5 text-sm bg-warm-ivory/60 font-medium text-primary-text focus:outline-none focus:border-sage-green"
+              aria-label={t.allLanguagesFilter}
+            >
+              <option value="all">{t.allLanguagesFilter}</option>
+              <option value="ur">{t.langUrdu}</option>
+              <option value="ar">{t.langArabic}</option>
+              <option value="en">{t.langEnglish}</option>
+              <option value="hi">{t.langHindi}</option>
+            </select>
+          </div>
+        </section>
+
+        {/* Category Filter Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {categories.map((cat) => {
             const active = catFilter === cat;
@@ -386,66 +559,124 @@ export const BooksLibraryScreen: React.FC = () => {
                     : 'bg-white-surface border border-border-subtle text-secondary-text hover:bg-soft-green'
                 }`}
               >
-                {cat === 'All Books' ? t.allBooks : cat}
+                {cat === 'All Books' ? t.allCategoriesFilter : cat}
               </button>
             );
           })}
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="bg-white-surface border border-border-subtle rounded-card p-10 text-center text-sm text-muted-text">
-            No books found in this category.
-          </div>
-        ) : (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((book) => (
-              <article
-                key={book.id}
-                className="bg-white-surface border border-border-subtle rounded-card p-4 flex gap-4 shadow-card hover:border-sage-green transition-colors"
-              >
-                <img
-                  src={book.coverUrl}
-                  alt={book.title}
-                  className="w-20 h-28 rounded-lg object-cover border border-border-subtle shrink-0"
-                />
-                <div className="flex flex-col justify-between flex-1 min-w-0">
-                  <div>
-                    <span className="text-xs font-semibold text-deep-emerald">{book.category}</span>
-                    <h2 className="text-base font-bold text-primary-text mt-0.5 line-clamp-2">
-                      {book.title}
-                    </h2>
-                    <p className="text-xs text-muted-text mt-0.5 truncate">{book.author}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-3">
-                    <span className="text-xs text-secondary-text">PDF • {book.pagesCount}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedBookId(book.id);
-                        navigate('book-detail');
-                      }}
-                      className="px-3 py-1.5 rounded-control bg-soft-green text-deep-emerald text-xs font-semibold hover:bg-deep-emerald hover:text-white transition-colors"
-                    >
-                      {t.openBook}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+        {/* Continue Reading & Reading History */}
+        {continueReadingItems.length > 0 && !q && catFilter === 'All Books' && langFilter === 'all' && (
+          <section className="space-y-3">
+            <h2
+              className={`text-base font-bold text-primary-text flex items-center gap-2 ${headingCls}`}
+            >
+              <Clock className="w-4 h-4 text-deep-emerald shrink-0" />
+              <span>{t.continueReadingHeading}</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {continueReadingItems.slice(0, 3).map(renderBookCard)}
+            </div>
           </section>
         )}
+
+        {/* Personal Bookmarks & Reading History Summary */}
+        {bookmarkedBooks.length > 0 && !q && (
+          <section className="bg-warm-ivory border border-border-subtle rounded-card p-4 space-y-2.5">
+            <h2
+              className={`text-sm font-bold text-deep-emerald flex items-center gap-2 ${headingCls}`}
+            >
+              <Bookmark className="w-4 h-4 text-antique-gold shrink-0" />
+              <span>{t.personalBookmarksHeading}</span>
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {bookmarkedBooks.map((book) => {
+                const bms = readingProgressMap[book.id]?.bookmarks || [];
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    onClick={() => openBookReader(book.id)}
+                    className="px-3 py-1.5 rounded-control bg-white border border-border-subtle hover:border-antique-gold text-xs font-semibold text-primary-text inline-flex items-center gap-2"
+                  >
+                    <span className="truncate max-w-[180px]">{book.title}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-antique-gold/15 text-antique-gold text-[10px]">
+                      {bms.map((p) => `p.${p}`).join(', ')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Featured Books */}
+        {featuredBooks.length > 0 && !q && catFilter === 'All Books' && langFilter === 'all' && (
+          <section className="space-y-3">
+            <h2
+              className={`text-base font-bold text-primary-text flex items-center gap-2 ${headingCls}`}
+            >
+              <Star className="w-4 h-4 text-antique-gold fill-current shrink-0" />
+              <span>{t.featuredBooksHeading}</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {featuredBooks.map(renderBookCard)}
+            </div>
+          </section>
+        )}
+
+        {/* Recently Added / Full Filtered Catalog */}
+        <section className="space-y-3">
+          <h2 className={`text-base font-bold text-primary-text ${headingCls}`}>
+            {!q && catFilter === 'All Books' && langFilter === 'all'
+              ? t.recentlyAddedHeading
+              : t.booksReferences}
+          </h2>
+          {filtered.length === 0 ? (
+            <div className="bg-white-surface border border-border-subtle rounded-card p-10 text-center text-sm text-muted-text">
+              {t.noBooksFound}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(!q && catFilter === 'All Books' && langFilter === 'all'
+                ? recentlyAdded
+                : filtered
+              ).map(renderBookCard)}
+            </div>
+          )}
+        </section>
       </div>
     </PublicShell>
   );
 };
 
 export const BookDetailScreen: React.FC = () => {
-  const { books, selectedBookId, navigate, t, shareContent } = useApp();
-  const [readerOpen, setReaderOpen] = useState(false);
+  const {
+    books,
+    selectedBookId,
+    openBookReader,
+    readingProgressMap,
+    navigate,
+    t,
+    language,
+    shareContent,
+  } = useApp();
 
   const book = books.find((b) => b.id === selectedBookId) || books[0];
   if (!book) return null;
+
+  const progress = readingProgressMap[book.id];
+  const isUrdu = language === 'ur';
+  const headingCls = isUrdu ? 'font-urdu-heading leading-[1.85] py-0.5' : '';
+
+  const langLabel =
+    book.language === 'ar'
+      ? t.langArabic
+      : book.language === 'en'
+      ? t.langEnglish
+      : book.language === 'hi'
+      ? t.langHindi
+      : t.langUrdu;
 
   return (
     <PublicShell
@@ -467,28 +698,32 @@ export const BookDetailScreen: React.FC = () => {
     >
       <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         <section className="md:col-span-5 bg-white-surface border border-border-subtle rounded-card p-6 flex flex-col items-center text-center gap-4 shadow-card">
-          <img
-            src={book.coverUrl}
-            alt={book.title}
+          <BookCoverImg
+            book={book}
             className="w-44 h-60 rounded-control object-cover border border-border-subtle shadow-sm"
           />
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-deep-emerald">{book.category}</span>
-            <h2 className="text-xl font-bold text-primary-text">{book.title}</h2>
+            <div className="flex items-center justify-center gap-1.5">
+              <span className="text-xs font-semibold text-deep-emerald">{book.category}</span>
+              <span className="px-2 py-0.5 rounded bg-soft-green text-deep-emerald text-[10px] font-semibold">
+                {langLabel}
+              </span>
+            </div>
+            <h2 className={`text-xl font-bold text-primary-text ${headingCls}`}>{book.title}</h2>
             <p className="text-sm text-secondary-text">{book.author}</p>
           </div>
         </section>
 
         <div className="md:col-span-7 flex flex-col gap-4">
           <section className="bg-white-surface border border-border-subtle rounded-card p-6 flex flex-col gap-4 shadow-card">
-            <h3 className="text-base font-bold text-primary-text">About This Book</h3>
+            <h3 className={`text-base font-bold text-primary-text ${headingCls}`}>About This Book</h3>
             <p className="text-sm text-secondary-text leading-relaxed">{book.description}</p>
 
             <div className="grid grid-cols-2 gap-4 pt-3 border-t border-border-subtle">
               <div>
                 <span className="text-xs text-muted-text block">Format</span>
                 <span className="text-sm font-bold text-primary-text">
-                  Digital PDF ({book.pagesCount})
+                  In-App PDF {book.pagesCount ? `(${book.pagesCount})` : ''}
                 </span>
               </div>
               <div>
@@ -498,27 +733,45 @@ export const BookDetailScreen: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {progress && (
+              <div className="rounded-control bg-soft-green/60 border border-sage-green/40 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-xs font-semibold text-deep-emerald">
+                  <span>{t.lastReadPageLabel}</span>
+                  <span>
+                    {t.pageLabel} {progress.lastPage} {t.ofLabel} {progress.totalPages}
+                  </span>
+                </div>
+                {progress.bookmarks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[11px] font-semibold text-secondary-text">
+                      {t.savedBookmarksLabel}:
+                    </span>
+                    {progress.bookmarks.map((pg) => (
+                      <button
+                        key={pg}
+                        type="button"
+                        onClick={() => openBookReader(book.id)}
+                        className="px-2 py-0.5 rounded-full bg-white border border-antique-gold/50 text-antique-gold text-[11px] font-semibold"
+                      >
+                        {t.pageLabel} {pg}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           <div className="flex flex-col gap-3">
             <button
               type="button"
-              onClick={() => setReaderOpen(true)}
+              onClick={() => openBookReader(book.id)}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-control bg-deep-emerald text-white text-sm font-semibold hover:bg-deep-emerald/90 transition-colors"
             >
               <BookOpen className="w-4 h-4" />
-              <span>{t.openReadPdf}</span>
+              <span>{progress ? `${t.resumeReadingBtn} (${t.pageLabel} ${progress.lastPage})` : t.openReaderBtn}</span>
             </button>
-
-            <a
-              href={book.pdfUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-control bg-white-surface border border-border-subtle text-deep-emerald text-sm font-semibold hover:bg-soft-green transition-colors"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>External Study Link</span>
-            </a>
 
             <button
               type="button"
@@ -530,62 +783,6 @@ export const BookDetailScreen: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Inline Reading Preview Modal */}
-      {readerOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-primary-text/80 flex items-center justify-center p-4"
-        >
-          <div className="bg-white-surface border border-border-subtle rounded-banner max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-featured">
-            <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-deep-emerald" />
-                <div>
-                  <h3 className="text-sm font-bold text-primary-text">{book.title}</h3>
-                  <p className="text-xs text-muted-text">
-                    {book.currentStudyPages || book.pagesCount}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReaderOpen(false)}
-                className="w-9 h-9 rounded-control bg-soft-green text-deep-emerald flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto bg-warm-ivory flex flex-col gap-4 text-sm text-primary-text leading-relaxed">
-              <p className="font-arabic text-xl text-center text-deep-emerald" dir="rtl" lang="ar">
-                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-              </p>
-              <p>
-                <strong>Study Excerpt ({book.currentStudyPages || 'Chapter 1'}):</strong>{' '}
-                {book.description}
-              </p>
-              <p>
-                Scholars emphasize that sacred knowledge begins with sincere intention (Ikhlas),
-                respect for teachers, and consistent daily revision. In the Faizan-e-Raza daily
-                study circle, participants review the assigned pages prior to the 8:00 PM quiz
-                session.
-              </p>
-              <div className="pt-2 flex justify-end">
-                <a
-                  href={book.pdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-deep-emerald text-white text-xs font-semibold"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Open Full External PDF</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </PublicShell>
   );
 };

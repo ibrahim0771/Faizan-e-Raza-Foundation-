@@ -145,6 +145,76 @@ export interface TranslationDict {
   awardsDesc: string;
   welfareDesc: string;
   contactDesc: string;
+  searchBooksPlaceholder: string;
+  allLanguagesFilter: string;
+  allCategoriesFilter: string;
+  continueReadingHeading: string;
+  featuredBooksHeading: string;
+  recentlyAddedHeading: string;
+  personalBookmarksHeading: string;
+  readingHistoryHeading: string;
+  resumeReadingBtn: string;
+  openReaderBtn: string;
+  lastReadPageLabel: string;
+  bookmarksCountLabel: string;
+  noBooksFound: string;
+  pageLabel: string;
+  ofLabel: string;
+  zoomInLabel: string;
+  zoomOutLabel: string;
+  fitWidthLabel: string;
+  fullscreenLabel: string;
+  exitFullscreenLabel: string;
+  bookmarkPageBtn: string;
+  bookmarkedPageBtn: string;
+  rtlReadingToggle: string;
+  ltrReadingToggle: string;
+  goToPageLabel: string;
+  savedBookmarksLabel: string;
+  loadingPdfMessage: string;
+  pdfErrorMessage: string;
+  closeReaderBtn: string;
+  previousPageBtn: string;
+  nextPageBtn: string;
+  langUrdu: string;
+  langArabic: string;
+  langEnglish: string;
+  langHindi: string;
+  dailyWazifa: string;
+  dailyWazifaDesc: string;
+  mahanaIsaleSawab: string;
+  wazifaIntroHeading: string;
+  completeBtn: string;
+  completedBtn: string;
+  ameenBtn: string;
+  ameenSaidBtn: string;
+  ameenCountLabel: string;
+  shareWhatsappBtn: string;
+  publishedQaHeading: string;
+  noPublishedQa: string;
+  audioReplyLabel: string;
+  certificatesTab: string;
+  achievementsTab: string;
+  viewDownloadCertBtn: string;
+  printSavePdfBtn: string;
+  chooseSessionLabel: string;
+  otherCertificatesLabel: string;
+  welfareFundsHeading: string;
+  totalFundsReceived: string;
+  totalFundsUtilized: string;
+  availableFundBalance: string;
+  fundLedgerHeading: string;
+  contributeFundsHeading: string;
+  contributeFundsDesc: string;
+  sendContributionBtn: string;
+  servicePausedBadge: string;
+  quizInactiveNotice: string;
+  quizStatusActive: string;
+  quizStatusInactive: string;
+  yourSessionScoreLabel: string;
+  previousQuizzesBtn: string;
+  returnTodayQuizBtn: string;
+  archivedQuizNotice: string;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
@@ -294,6 +364,76 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     awardsDesc: 'Annual shields, certificates & position holders',
     welfareDesc: 'Community relief drives, volunteers & aid requests',
     contactDesc: 'Send religious queries, feedback or inquiries',
+    searchBooksPlaceholder: 'Search books by title or author...',
+    allLanguagesFilter: 'All Languages',
+    allCategoriesFilter: 'All Categories',
+    continueReadingHeading: 'Continue Reading',
+    featuredBooksHeading: 'Featured Books',
+    recentlyAddedHeading: 'Recently Added',
+    personalBookmarksHeading: 'Personal Bookmarks',
+    readingHistoryHeading: 'Reading History',
+    resumeReadingBtn: 'Continue Reading',
+    openReaderBtn: 'Read Book In-App',
+    lastReadPageLabel: 'Last read page',
+    bookmarksCountLabel: 'bookmarks',
+    noBooksFound: 'No books match your search or filters.',
+    pageLabel: 'Page',
+    ofLabel: 'of',
+    zoomInLabel: 'Zoom In',
+    zoomOutLabel: 'Zoom Out',
+    fitWidthLabel: 'Fit Width',
+    fullscreenLabel: 'Fullscreen',
+    exitFullscreenLabel: 'Exit Fullscreen',
+    bookmarkPageBtn: 'Bookmark Page',
+    bookmarkedPageBtn: 'Bookmarked',
+    rtlReadingToggle: 'RTL Book Mode',
+    ltrReadingToggle: 'LTR Book Mode',
+    goToPageLabel: 'Go to page',
+    savedBookmarksLabel: 'Bookmarked Pages',
+    loadingPdfMessage: 'Rendering sacred study pages...',
+    pdfErrorMessage: 'Unable to load this PDF document. Please check connectivity or try again.',
+    closeReaderBtn: 'Close Reader',
+    previousPageBtn: 'Previous',
+    nextPageBtn: 'Next',
+    langUrdu: 'Urdu',
+    langArabic: 'Arabic',
+    langEnglish: 'English',
+    langHindi: 'Hindi',
+    dailyWazifa: 'Daily Wazifa & Dua',
+    dailyWazifaDesc: 'Recite daily Awrad, mark completion & say Ameen on monthly Dua',
+    mahanaIsaleSawab: 'Mahana Isal-e-Sawab',
+    wazifaIntroHeading: 'Wazifa Introduction',
+    completeBtn: 'Complete',
+    completedBtn: 'Completed',
+    ameenBtn: 'Ameen',
+    ameenSaidBtn: 'Ameen Said',
+    ameenCountLabel: 'believers said Ameen',
+    shareWhatsappBtn: 'Share on WhatsApp',
+    publishedQaHeading: 'Published Scholarly Answers (Q&A)',
+    noPublishedQa: 'No answered questions have been published yet.',
+    audioReplyLabel: 'Audio Answer',
+    certificatesTab: 'Certificates',
+    achievementsTab: 'Achievements',
+    viewDownloadCertBtn: 'View / Print Certificate',
+    printSavePdfBtn: 'Print / Save as PDF',
+    chooseSessionLabel: 'Select Book Quiz Session',
+    otherCertificatesLabel: 'Other Certificates',
+    welfareFundsHeading: 'Welfare Funds & Transparency',
+    totalFundsReceived: 'Total Funds Received',
+    totalFundsUtilized: 'Funds Utilized',
+    availableFundBalance: 'Available Balance',
+    fundLedgerHeading: 'Fund Usage Ledger',
+    contributeFundsHeading: 'Contribute Funds',
+    contributeFundsDesc: 'Wish to support a community relief drive? Send your contact details and our team will coordinate.',
+    sendContributionBtn: 'Send Fund Support Request',
+    servicePausedBadge: 'Paused',
+    quizInactiveNotice: 'This quiz session is currently inactive. Participation is closed.',
+    quizStatusActive: 'ACTIVE',
+    quizStatusInactive: 'INACTIVE',
+    yourSessionScoreLabel: 'Session Score',
+    previousQuizzesBtn: 'Previous Quizzes Archive',
+    returnTodayQuizBtn: "Return to Today's Quiz",
+    archivedQuizNotice: 'This is a previous quiz session. New answers are closed.',
   },
   ur: {
     appName: 'فیضانِ رضا فاؤنڈیشن',
@@ -441,6 +581,76 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     awardsDesc: 'سالانہ انعامات، اسناد، شیلڈز اور پوزیشن ہولڈرز',
     welfareDesc: 'فلاحی مہمات، رضاکارانہ شمولیت اور امدادی خدمات',
     contactDesc: 'شرعی و تعلیمی سوالات، مشورے اور رابطہ فارم',
+    searchBooksPlaceholder: 'کتاب کا عنوان یا مصنف تلاش کریں...',
+    allLanguagesFilter: 'تمام زبانیں',
+    allCategoriesFilter: 'تمام زمرات',
+    continueReadingHeading: 'مطالعہ جاری رکھیں',
+    featuredBooksHeading: 'منتخب کتب',
+    recentlyAddedHeading: 'حال ہی میں شامل کتب',
+    personalBookmarksHeading: 'ذاتی بک مارکس',
+    readingHistoryHeading: 'مطالعے کی ہسٹری',
+    resumeReadingBtn: 'مطالعہ جاری رکھیں',
+    openReaderBtn: 'ایپ میں کتاب پڑھیں',
+    lastReadPageLabel: 'آخری پڑھا گیا صفحہ',
+    bookmarksCountLabel: 'بک مارکس',
+    noBooksFound: 'آپ کی تلاش کے مطابق کوئی کتاب نہیں ملی۔',
+    pageLabel: 'صفحہ',
+    ofLabel: 'از',
+    zoomInLabel: 'زوم ان',
+    zoomOutLabel: 'زوم آؤٹ',
+    fitWidthLabel: 'مکمل چوڑائی',
+    fullscreenLabel: 'فل اسکرین',
+    exitFullscreenLabel: 'فل اسکرین بند کریں',
+    bookmarkPageBtn: 'صفحہ محفوظ کریں',
+    bookmarkedPageBtn: 'محفوظ شدہ',
+    rtlReadingToggle: 'دائیں سے بائیں مطالعہ',
+    ltrReadingToggle: 'بائیں سے دائیں مطالعہ',
+    goToPageLabel: 'صفحہ پر جائیں',
+    savedBookmarksLabel: 'محفوظ صفحات',
+    loadingPdfMessage: 'کتاب کے صفحات لوڈ ہو رہے ہیں...',
+    pdfErrorMessage: 'PDF دستاویز لوڈ کرنے میں دشواری پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔',
+    closeReaderBtn: 'ریڈر بند کریں',
+    previousPageBtn: 'پچھلا صفحہ',
+    nextPageBtn: 'اگلا صفحہ',
+    langUrdu: 'اردو',
+    langArabic: 'عربی',
+    langEnglish: 'انگریزی',
+    langHindi: 'ہندی',
+    dailyWazifa: 'روزانہ وظیفہ و دعا',
+    dailyWazifaDesc: 'روزانہ اوراد پڑھیں، تکمیل درج کریں اور ماہانہ دعا پر آمین کہیں',
+    mahanaIsaleSawab: 'ماہانہ ایصالِ ثواب',
+    wazifaIntroHeading: 'مختصر تعارف',
+    completeBtn: 'مکمل کریں',
+    completedBtn: 'مکمل ہوگیا',
+    ameenBtn: 'آمین',
+    ameenSaidBtn: 'آمین کہا',
+    ameenCountLabel: 'احباب نے آمین کہا',
+    shareWhatsappBtn: 'واٹس ایپ پر شیئر کریں',
+    publishedQaHeading: 'شائع شدہ سوالات و جوابات',
+    noPublishedQa: 'ابھی تک کوئی شائع شدہ جواب موجود نہیں۔',
+    audioReplyLabel: 'آڈیو جواب',
+    certificatesTab: 'اسناد و سرٹیفکیٹس',
+    achievementsTab: 'کارکردگیاں',
+    viewDownloadCertBtn: 'سرٹیفکیٹ دیکھیں / پرنٹ کریں',
+    printSavePdfBtn: 'پرنٹ / PDF محفوظ کریں',
+    chooseSessionLabel: 'کتاب کوئز سیشن منتخب کریں',
+    otherCertificatesLabel: 'دیگر سرٹیفکیٹس',
+    welfareFundsHeading: 'فلاحی فنڈز اور شفافیت',
+    totalFundsReceived: 'کل موصولہ فنڈز',
+    totalFundsUtilized: 'استعمال شدہ فنڈز',
+    availableFundBalance: 'باقی دستیاب رقم',
+    fundLedgerHeading: 'فنڈز کے استعمال کی تفصیل',
+    contributeFundsHeading: 'فنڈز میں تعاون کریں',
+    contributeFundsDesc: 'اگر آپ فلاحی کاموں میں مالی تعاون کرنا چاہتے ہیں تو رابطہ نمبر درج کریں، ہماری ٹیم رہنمائی کرے گی۔',
+    sendContributionBtn: 'مالی تعاون کی درخواست بھیجیں',
+    servicePausedBadge: 'موقوف',
+    quizInactiveNotice: 'یہ کوئز فی الحال غیر فعال ہے۔ نئے جوابات جمع نہیں ہو سکتے۔',
+    quizStatusActive: 'فعال',
+    quizStatusInactive: 'غیر فعال',
+    yourSessionScoreLabel: 'سیشن اسکور',
+    previousQuizzesBtn: 'سابقہ کوئز آرکائیو',
+    returnTodayQuizBtn: 'آج کے کوئز پر واپس جائیں',
+    archivedQuizNotice: 'یہ سابقہ کوئز ہے۔ اس پر نئے جوابات قبول نہیں کیے جاتے۔',
   },
   ar: {
     appName: 'مؤسسة فيضانِ رضا',
@@ -587,6 +797,76 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     awardsDesc: 'الجوائز السنوية والشهادات وأصحاب المراكز الأولى',
     welfareDesc: 'حملات الإغاثة المجتمعية والتطوع وطلبات المساعدة',
     contactDesc: 'أرسل استفساراتك الدينية أو التعليمية أو ملاحظاتك',
+    searchBooksPlaceholder: 'ابحث بالعنوان أو اسم المؤلف...',
+    allLanguagesFilter: 'جميع اللغات',
+    allCategoriesFilter: 'جميع التصنيفات',
+    continueReadingHeading: 'متابعة القراءة',
+    featuredBooksHeading: 'كتب مختارة',
+    recentlyAddedHeading: 'أُضيفت حديثاً',
+    personalBookmarksHeading: 'العلامات المرجعية الشخصية',
+    readingHistoryHeading: 'سجل القراءة',
+    resumeReadingBtn: 'متابعة القراءة',
+    openReaderBtn: 'قراءة الكتاب داخل التطبيق',
+    lastReadPageLabel: 'آخر صفحة مقروءة',
+    bookmarksCountLabel: 'علامات مرجعية',
+    noBooksFound: 'لم يتم العثور على كتب مطابقة للبحث.',
+    pageLabel: 'صفحة',
+    ofLabel: 'من',
+    zoomInLabel: 'تكبير',
+    zoomOutLabel: 'تصغير',
+    fitWidthLabel: 'ملء العرض',
+    fullscreenLabel: 'ملء الشاشة',
+    exitFullscreenLabel: 'إغلاق ملء الشاشة',
+    bookmarkPageBtn: 'حفظ الصفحة',
+    bookmarkedPageBtn: 'محفوظة',
+    rtlReadingToggle: 'قراءة من اليمين لليسار',
+    ltrReadingToggle: 'قراءة من اليسار لليمين',
+    goToPageLabel: 'انتقل إلى صفحة',
+    savedBookmarksLabel: 'الصفحات المحفوظة',
+    loadingPdfMessage: 'جارٍ تجهيز صفحات الكتاب...',
+    pdfErrorMessage: 'تعذر تحميل ملف PDF. يرجى المحاولة مرة أخرى.',
+    closeReaderBtn: 'إغلاق القارئ',
+    previousPageBtn: 'السابق',
+    nextPageBtn: 'التالي',
+    langUrdu: 'الأردية',
+    langArabic: 'العربية',
+    langEnglish: 'الإنجليزية',
+    langHindi: 'الهندية',
+    dailyWazifa: 'الوظيفة اليومية والدعاء',
+    dailyWazifaDesc: 'اقرأ الأوراد اليومية وسجّل الإكمال وأمّن على الدعاء الشهري',
+    mahanaIsaleSawab: 'دعاء إيصال الثواب الشهري',
+    wazifaIntroHeading: 'نبذة مختصرة',
+    completeBtn: 'إكمال',
+    completedBtn: 'مكتمل',
+    ameenBtn: 'آمين',
+    ameenSaidBtn: 'تم التأمين',
+    ameenCountLabel: 'مشاركاً قالوا آمين',
+    shareWhatsappBtn: 'مشاركة عبر واتساب',
+    publishedQaHeading: 'الأسئلة والأجوبة المنشورة',
+    noPublishedQa: 'لم يتم نشر إجابات بعد.',
+    audioReplyLabel: 'إجابة صوتية',
+    certificatesTab: 'الشهادات',
+    achievementsTab: 'الإنجازات',
+    viewDownloadCertBtn: 'عرض / طباعة الشهادة',
+    printSavePdfBtn: 'طباعة / حفظ كملف PDF',
+    chooseSessionLabel: 'اختر دورة المسابقة',
+    otherCertificatesLabel: 'شهادات أخرى',
+    welfareFundsHeading: 'صندوق الخدمات الخيرية والشفافية',
+    totalFundsReceived: 'إجمالي التبرعات المستلمة',
+    totalFundsUtilized: 'الأموال المستخدمة',
+    availableFundBalance: 'الرصيد المتاح',
+    fundLedgerHeading: 'تفاصيل استخدام الصندوق',
+    contributeFundsHeading: 'المساهمة في الصندوق',
+    contributeFundsDesc: 'هل ترغب في دعم أنشطة الإغاثة؟ اترك بياناتك وسيتواصل معك فريقنا.',
+    sendContributionBtn: 'إرسال طلب المساهمة',
+    servicePausedBadge: 'متوقفة',
+    quizInactiveNotice: 'هذا الاختبار غير نشط حالياً. تم إغلاق المشاركة.',
+    quizStatusActive: 'نشط',
+    quizStatusInactive: 'غير نشط',
+    yourSessionScoreLabel: 'نقاط الدورة',
+    previousQuizzesBtn: 'أرشيف الاختبارات السابقة',
+    returnTodayQuizBtn: 'العودة إلى اختبار اليوم',
+    archivedQuizNotice: 'هذا اختبار سابق ولا تُقبل فيه إجابات جديدة.',
   },
   hi: {
     appName: 'फ़ैज़ान-ए-रज़ा फ़ाउंडेशन',
@@ -734,5 +1014,75 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     awardsDesc: 'वार्षिक सम्मान, प्रमाणपत्र और शीर्ष स्थान प्राप्तकर्ता',
     welfareDesc: 'सामुदायिक राहत अभियान, स्वयंसेवा और सहायता अनुरोध',
     contactDesc: 'धार्मिक व शैक्षिक प्रश्न, सुझाव या पूछताछ भेजें',
+    searchBooksPlaceholder: 'शीर्षक या लेखक द्वारा पुस्तक खोजें...',
+    allLanguagesFilter: 'सभी भाषाएँ',
+    allCategoriesFilter: 'सभी श्रेणियाँ',
+    continueReadingHeading: 'पढ़ना जारी रखें',
+    featuredBooksHeading: 'प्रमुख पुस्तकें',
+    recentlyAddedHeading: 'हाल ही में जोड़ी गईं',
+    personalBookmarksHeading: 'व्यक्तिगत बुकमार्क',
+    readingHistoryHeading: 'पठन इतिहास',
+    resumeReadingBtn: 'पढ़ना जारी रखें',
+    openReaderBtn: 'ऐप में पुस्तक पढ़ें',
+    lastReadPageLabel: 'अंतिम पढ़ा गया पृष्ठ',
+    bookmarksCountLabel: 'बुकमार्क',
+    noBooksFound: 'आपकी खोज के अनुसार कोई पुस्तक नहीं मिली।',
+    pageLabel: 'पृष्ठ',
+    ofLabel: 'का',
+    zoomInLabel: 'ज़ूम इन',
+    zoomOutLabel: 'ज़ूम आउट',
+    fitWidthLabel: 'चौड़ाई के अनुसार',
+    fullscreenLabel: 'फ़ुलस्क्रीन',
+    exitFullscreenLabel: 'फ़ुलस्क्रीन बंद करें',
+    bookmarkPageBtn: 'पृष्ठ बुकमार्क करें',
+    bookmarkedPageBtn: 'बुकमार्क किया गया',
+    rtlReadingToggle: 'दाएँ से बाएँ पठन',
+    ltrReadingToggle: 'बाएँ से दाएँ पठन',
+    goToPageLabel: 'पृष्ठ पर जाएँ',
+    savedBookmarksLabel: 'सहेजे गए बुकमार्क',
+    loadingPdfMessage: 'पुस्तक के पृष्ठ लोड हो रहे हैं...',
+    pdfErrorMessage: 'PDF लोड करने में त्रुटि हुई। कृपया पुनः प्रयास करें।',
+    closeReaderBtn: 'रीडर बंद करें',
+    previousPageBtn: 'पिछला',
+    nextPageBtn: 'अगला',
+    langUrdu: 'उर्दू',
+    langArabic: 'अरबी',
+    langEnglish: 'अंग्रेज़ी',
+    langHindi: 'हिन्दी',
+    dailyWazifa: 'दैनिक वज़ीफ़ा व दुआ',
+    dailyWazifaDesc: 'दैनिक औराद पढ़ें, पूर्ण चिह्नित करें और मासिक दुआ पर आमीन कहें',
+    mahanaIsaleSawab: 'माहाना ईसाल-ए-सवाब',
+    wazifaIntroHeading: 'संक्षिप्त परिचय',
+    completeBtn: 'पूरा करें',
+    completedBtn: 'पूरा हुआ',
+    ameenBtn: 'आमीन',
+    ameenSaidBtn: 'आमीन कहा गया',
+    ameenCountLabel: 'लोगों ने आमीन कहा',
+    shareWhatsappBtn: 'व्हाट्सएप पर साझा करें',
+    publishedQaHeading: 'प्रकाशित प्रश्न एवं उत्तर (Q&A)',
+    noPublishedQa: 'अभी तक कोई प्रकाशित उत्तर उपलब्ध नहीं है।',
+    audioReplyLabel: 'ऑडियो उत्तर',
+    certificatesTab: 'प्रमाणपत्र',
+    achievementsTab: 'उपलब्धियाँ',
+    viewDownloadCertBtn: 'प्रमाणपत्र देखें / प्रिंट करें',
+    printSavePdfBtn: 'प्रिंट / PDF सहेजें',
+    chooseSessionLabel: 'पुस्तक क्विज़ सत्र चुनें',
+    otherCertificatesLabel: 'अन्य प्रमाणपत्र',
+    welfareFundsHeading: 'वेलफ़ेयर फ़ंड एवं पारदर्शिता',
+    totalFundsReceived: 'कुल प्राप्त फ़ंड',
+    totalFundsUtilized: 'उपयोग किया गया फ़ंड',
+    availableFundBalance: 'उपलब्ध शेष राशि',
+    fundLedgerHeading: 'फ़ंड उपयोग विवरण',
+    contributeFundsHeading: 'फ़ंड में योगदान दें',
+    contributeFundsDesc: 'सामाजिक सेवा कार्यों में सहयोग करने के लिए अपना विवरण भेजें, हमारी टीम संपर्क करेगी।',
+    sendContributionBtn: 'सहयोग अनुरोध भेजें',
+    servicePausedBadge: 'स्थगित',
+    quizInactiveNotice: 'यह क्विज़ वर्तमान में निष्क्रिय है। नए उत्तर स्वीकार नहीं किए जा रहे हैं।',
+    quizStatusActive: 'सक्रिय',
+    quizStatusInactive: 'निष्क्रिय',
+    yourSessionScoreLabel: 'सत्र स्कोर',
+    previousQuizzesBtn: 'पिछले क्विज़ संग्रह',
+    returnTodayQuizBtn: 'आज के क्विज़ पर लौटें',
+    archivedQuizNotice: 'यह पिछला क्विज़ है। नए उत्तर स्वीकार नहीं किए जाते।',
   },
 };

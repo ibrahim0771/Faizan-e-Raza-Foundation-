@@ -1,17 +1,58 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  Coins,
   HandHeart,
   HeartHandshake,
   LifeBuoy,
   PauseCircle,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PublicShell } from '../components/Shell';
 
 export const WelfareOverviewScreen: React.FC = () => {
-  const { welfare, updateWelfareStatus, navigate, t } = useApp();
+  const {
+    welfare,
+    welfareFunds,
+    submitInquiry,
+    shareOnWhatsApp,
+    userProfile,
+    updateWelfareStatus,
+    navigate,
+    t,
+  } = useApp();
+
+  const [showDonateForm, setShowDonateForm] = useState(false);
+  const [donorName, setDonorName] = useState(userProfile.name);
+  const [donorPhone, setDonorPhone] = useState('');
+  const [donorNote, setDonorNote] = useState('');
+  const [donorSent, setDonorSent] = useState(false);
+
+  const publishedFunds = welfareFunds.filter((f) => f.status === 'published');
+  const totalReceived = publishedFunds
+    .filter((f) => f.entryType === 'received')
+    .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+  const totalUtilized = publishedFunds
+    .filter((f) => f.entryType === 'utilized')
+    .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+  const availableBalance = totalReceived - totalUtilized;
+  const formatInr = (amt: number) =>
+    '₹' + Number(amt || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+  const handleDonationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitInquiry({
+      type: 'Donation',
+      senderName: donorName.trim(),
+      contact: donorPhone.trim(),
+      message: donorNote.trim(),
+    });
+    setDonorSent(true);
+    setDonorPhone('');
+    setDonorNote('');
+  };
 
   return (
     <PublicShell
@@ -46,7 +87,11 @@ export const WelfareOverviewScreen: React.FC = () => {
         </div>
       }
     >
-      {welfare.status === 'active' ? (
+      {welfare.status === 'hidden' ? (
+        <div className="bg-white-surface border border-border-subtle rounded-card p-10 text-center text-sm text-muted-text max-w-xl mx-auto">
+          Welfare services are currently unavailable.
+        </div>
+      ) : welfare.status === 'active' ? (
         <div className="flex flex-col gap-5">
           {/* Active Banner */}
           <section className="bg-soft-green border border-deep-emerald/30 rounded-banner p-5 flex items-start gap-3.5">
@@ -87,10 +132,115 @@ export const WelfareOverviewScreen: React.FC = () => {
                       <p className="text-sm text-secondary-text leading-relaxed">
                         {camp.description}
                       </p>
+                      <div className="pt-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            shareOnWhatsApp(camp.title, camp.description, 'welfare', camp.id)
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-deep-emerald hover:underline"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>{t.shareWhatsappBtn}</span>
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
               )}
+
+              {/* Welfare Funds & Transparency Ledger */}
+              <section className="bg-white-surface border border-border-subtle rounded-card p-5 shadow-card space-y-4 mt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Coins className="w-5 h-5 text-deep-emerald shrink-0" />
+                    <h3 className="text-base font-bold text-primary-text">
+                      {t.welfareFundsHeading}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      shareOnWhatsApp(
+                        t.welfareFundsHeading,
+                        `${t.totalFundsReceived}: ${formatInr(totalReceived)}\n${t.totalFundsUtilized}: ${formatInr(totalUtilized)}\n${t.availableFundBalance}: ${formatInr(availableBalance)}`,
+                        'welfare',
+                        'funds'
+                      )
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-deep-emerald hover:underline"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{t.shareWhatsappBtn}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="rounded-control bg-soft-green border border-border-subtle p-3.5">
+                    <span className="text-[11px] font-semibold text-secondary-text block">
+                      {t.totalFundsReceived}
+                    </span>
+                    <strong className="text-base font-bold text-deep-emerald tabular-nums">
+                      {formatInr(totalReceived)}
+                    </strong>
+                  </div>
+                  <div className="rounded-control bg-warm-ivory border border-border-subtle p-3.5">
+                    <span className="text-[11px] font-semibold text-secondary-text block">
+                      {t.totalFundsUtilized}
+                    </span>
+                    <strong className="text-base font-bold text-primary-text tabular-nums">
+                      {formatInr(totalUtilized)}
+                    </strong>
+                  </div>
+                  <div className="rounded-control bg-antique-gold-soft/50 border border-antique-gold/50 p-3.5">
+                    <span className="text-[11px] font-semibold text-secondary-text block">
+                      {t.availableFundBalance}
+                    </span>
+                    <strong className="text-base font-bold text-[#90733B] tabular-nums">
+                      {formatInr(availableBalance)}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-border-subtle">
+                  <h4 className="text-xs font-bold text-secondary-text uppercase tracking-wider">
+                    {t.fundLedgerHeading}
+                  </h4>
+                  {publishedFunds.length === 0 ? (
+                    <p className="text-xs text-muted-text py-2">
+                      Fund usage details will appear here once published.
+                    </p>
+                  ) : (
+                    publishedFunds.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="rounded-control bg-warm-ivory/60 border border-border-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded font-semibold me-2 ${
+                              entry.entryType === 'received'
+                                ? 'bg-soft-green text-deep-emerald'
+                                : 'bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {entry.entryType === 'received'
+                              ? t.totalFundsReceived
+                              : t.totalFundsUtilized}
+                          </span>
+                          <span className="font-medium text-primary-text">{entry.note}</span>
+                        </div>
+                        <div className="text-end shrink-0">
+                          <strong className="text-primary-text tabular-nums block">
+                            {formatInr(entry.amount)}
+                          </strong>
+                          <span className="text-[11px] text-muted-text">{entry.entryDate}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
             </section>
 
             {/* Actions */}
@@ -115,6 +265,63 @@ export const WelfareOverviewScreen: React.FC = () => {
                 <LifeBuoy className="w-4 h-4" />
                 <span>{t.submitAssistance}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDonateForm((v) => !v);
+                  setDonorSent(false);
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-control bg-antique-gold-soft border border-antique-gold text-[#7B602B] text-sm font-semibold hover:bg-antique-gold/25 transition-colors"
+              >
+                <Coins className="w-4 h-4" />
+                <span>{t.contributeFundsHeading}</span>
+              </button>
+
+              {showDonateForm && (
+                <form
+                  onSubmit={handleDonationSubmit}
+                  className="pt-3 mt-1 border-t border-border-subtle flex flex-col gap-3"
+                >
+                  <p className="text-xs text-secondary-text leading-relaxed">
+                    {t.contributeFundsDesc}
+                  </p>
+                  <input
+                    required
+                    value={donorName}
+                    onChange={(e) => setDonorName(e.target.value)}
+                    placeholder={t.fullName}
+                    className="rounded-control border border-border-subtle bg-warm-ivory px-3 py-2 text-xs"
+                  />
+                  <input
+                    required
+                    type="tel"
+                    value={donorPhone}
+                    onChange={(e) => setDonorPhone(e.target.value)}
+                    placeholder={t.phoneNumber}
+                    className="rounded-control border border-border-subtle bg-warm-ivory px-3 py-2 text-xs"
+                  />
+                  <textarea
+                    required
+                    rows={3}
+                    value={donorNote}
+                    onChange={(e) => setDonorNote(e.target.value)}
+                    placeholder={t.messageOrQuestion}
+                    className="rounded-control border border-border-subtle bg-warm-ivory px-3 py-2 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-control bg-deep-emerald text-white text-xs font-semibold hover:bg-deep-emerald/90"
+                  >
+                    {t.sendContributionBtn}
+                  </button>
+                  {donorSent && (
+                    <div className="rounded-control bg-soft-green border border-deep-emerald/40 p-2.5 text-xs font-semibold text-deep-emerald flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Contribution request received. Our team will contact you soon.</span>
+                    </div>
+                  )}
+                </form>
+              )}
             </section>
           </div>
         </div>

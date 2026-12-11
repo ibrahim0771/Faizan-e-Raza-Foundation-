@@ -723,3 +723,320 @@ GRANT EXECUTE ON FUNCTION public.submit_quiz_answer_secure(TEXT, INTEGER, TEXT, 
 GRANT EXECUTE ON FUNCTION public.admin_moderate_submission(UUID, INTEGER, INTEGER, INTEGER, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_grant_participant_award(UUID, TEXT, TEXT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_update_participant_status(UUID, TEXT, TEXT) TO authenticated;
+
+-- ============================================================================
+-- 8. DIGITAL BOOK LIBRARY & IN-APP PDF READER
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.books (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title TEXT NOT NULL,
+    author TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'Curriculum',
+    language TEXT NOT NULL DEFAULT 'ur' CHECK (language IN ('en', 'ur', 'ar', 'hi')),
+    pages_count TEXT NOT NULL DEFAULT '',
+    total_pages INTEGER NOT NULL DEFAULT 0,
+    current_study_pages TEXT DEFAULT '',
+    pdf_storage_path TEXT DEFAULT '',
+    cover_storage_path TEXT DEFAULT '',
+    cover_url TEXT DEFAULT '',
+    external_pdf_url TEXT DEFAULT '',
+    file_size_bytes BIGINT DEFAULT 0,
+    is_published BOOLEAN NOT NULL DEFAULT true,
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    uploaded_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_books_published ON public.books(is_published, is_featured, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_books_language_category ON public.books(language, category);
+
+ALTER TABLE public.books ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can read published books" ON public.books;
+CREATE POLICY "Public can read published books"
+    ON public.books FOR SELECT TO anon, authenticated
+    USING (is_published = true);
+
+DROP POLICY IF EXISTS "Admins manage all books" ON public.books;
+CREATE POLICY "Admins manage all books"
+    ON public.books FOR ALL TO authenticated
+    USING (public.is_authorized_admin())
+    WITH CHECK (public.is_authorized_admin());
+
+-- Reading progress and personal page bookmarks keyed by permanent participant UUID
+CREATE TABLE IF NOT EXISTS public.reading_progress (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    participant_id UUID NOT NULL REFERENCES public.participants(id) ON DELETE CASCADE,
+    book_id UUID NOT NULL REFERENCES public.books(id) ON DELETE CASCADE,
+    last_page INTEGER NOT NULL DEFAULT 1 CHECK (last_page >= 1),
+    total_pages INTEGER NOT NULL DEFAULT 1 CHECK (total_pages >= 1),
+    bookmarks INTEGER[] NOT NULL DEFAULT '{}'::INTEGER[],
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_reading_progress_participant_book UNIQUE (participant_id, book_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_reading_progress_participant ON public.reading_progress(participant_id, updated_at DESC);
+
+ALTER TABLE public.reading_progress ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Participants read own reading progress" ON public.reading_progress;
+CREATE POLICY "Participants read own reading progress"
+    ON public.reading_progress FOR SELECT TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.participants p
+            WHERE p.id = participant_id AND p.auth_user_id = auth.uid()
+        )
+        OR public.is_authorized_admin()
+    );
+
+DROP POLICY IF EXISTS "Participants insert own reading progress" ON public.reading_progress;
+CREATE POLICY "Participants insert own reading progress"
+    ON public.reading_progress FOR INSERT TO authenticated
+    WITH CHECK (
+        EXISTS (
+            SELECT 1 FROM public.participants p
+            WHERE p.id = participant_id AND p.auth_user_id = auth.uid()
+        )
+    );
+
+DROP POLICY IF EXISTS "Participants update own reading progress" ON public.reading_progress;
+CREATE POLICY "Participants update own reading progress"
+    ON public.reading_progress FOR UPDATE TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.participants p
+            WHERE p.id = participant_id AND p.auth_user_id = auth.uid()
+        )
+    )
+    WITH CHECK (
+        EXISTS (
+            SELECT 1 FROM public.participants p
+            WHERE p.id = participant_id AND p.auth_user_id = auth.uid()
+        )
+    );
+
+-- RPC for saving reading progress and bookmarks safely via auth.uid()
+CREATE OR REPLACE FUNCTION public.upsert_reading_progress(
+    p_book_id UUID,
+    p_last_page INTEGER,
+    p_total_pages INTEGER,
+    p_bookmarks INTEGER[]
+)
+RETURNS public.reading_progress
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_participant_id UUID;
+    v_row public.reading_progress;
+BEGIN
+    SELECT id INTO v_participant_id
+    FROM public.participants
+    WHERE auth_user_id = auth.uid()
+    LIMIT 1;
+
+    IF v_participant_id IS NULL THEN
+        RAISE EXCEPTION 'Participant identity not registered';
+    END IF;
+
+    INSERT INTO public.reading_progress (participant_id, book_id, last_page, total_pages, bookmarks, updated_at)
+    VALUES (
+        v_participant_id,
+        p_book_id,
+        GREATEST(1, COALESCE(p_last_page, 1)),
+        GREATEST(1, COALESCE(p_total_pages, 1)),
+        COALESCE(p_bookmarks, '{}'::INTEGER[]),
+        now()
+    )
+    ON CONFLICT (participant_id, book_id) DO UPDATE SET
+        last_page = GREATEST(1, EXCLUDED.last_page),
+        total_pages = GREATEST(1, EXCLUDED.total_pages),
+        bookmarks = EXCLUDED.bookmarks,
+        updated_at = now()
+    RETURNING * INTO v_row;
+
+    RETURN v_row;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.upsert_reading_progress(UUID, INTEGER, INTEGER, INTEGER[]) TO authenticated;
+
+-- ============================================================================
+-- 9. SUPABASE STORAGE BUCKETS & SECURITY POLICIES (books & book-covers)
+-- ============================================================================
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES
+    ('books', 'books', false, 104857600, ARRAY['application/pdf']),
+    ('book-covers', 'book-covers', true, 10485760, ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+ON CONFLICT (id) DO UPDATE SET
+    public = EXCLUDED.public,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "Authorized admins upload books PDF" ON storage.objects;
+CREATE POLICY "Authorized admins upload books PDF"
+    ON storage.objects FOR INSERT TO authenticated
+    WITH CHECK (bucket_id = 'books' AND public.is_authorized_admin());
+
+DROP POLICY IF EXISTS "Authorized admins update books PDF" ON storage.objects;
+CREATE POLICY "Authorized admins update books PDF"
+    ON storage.objects FOR UPDATE TO authenticated
+    USING (bucket_id = 'books' AND public.is_authorized_admin())
+    WITH CHECK (bucket_id = 'books' AND public.is_authorized_admin());
+
+DROP POLICY IF EXISTS "Authorized admins delete books PDF" ON storage.objects;
+CREATE POLICY "Authorized admins delete books PDF"
+    ON storage.objects FOR DELETE TO authenticated
+    USING (bucket_id = 'books' AND public.is_authorized_admin());
+
+DROP POLICY IF EXISTS "Read published book PDFs or admin read all" ON storage.objects;
+CREATE POLICY "Read published book PDFs or admin read all"
+    ON storage.objects FOR SELECT TO anon, authenticated
+    USING (
+        bucket_id = 'books'
+        AND (
+            public.is_authorized_admin()
+            OR EXISTS (
+                SELECT 1 FROM public.books b
+                WHERE b.pdf_storage_path = name AND b.is_published = true
+            )
+        )
+    );
+
+DROP POLICY IF EXISTS "Public view book covers" ON storage.objects;
+CREATE POLICY "Public view book covers"
+    ON storage.objects FOR SELECT TO anon, authenticated
+    USING (bucket_id = 'book-covers');
+
+DROP POLICY IF EXISTS "Authorized admins manage book covers insert" ON storage.objects;
+CREATE POLICY "Authorized admins manage book covers insert"
+    ON storage.objects FOR INSERT TO authenticated
+    WITH CHECK (bucket_id = 'book-covers' AND public.is_authorized_admin());
+
+DROP POLICY IF EXISTS "Authorized admins manage book covers update" ON storage.objects;
+CREATE POLICY "Authorized admins manage book covers update"
+    ON storage.objects FOR UPDATE TO authenticated
+    USING (bucket_id = 'book-covers' AND public.is_authorized_admin())
+    WITH CHECK (bucket_id = 'book-covers' AND public.is_authorized_admin());
+
+DROP POLICY IF EXISTS "Authorized admins manage book covers delete" ON storage.objects;
+CREATE POLICY "Authorized admins manage book covers delete"
+    ON storage.objects FOR DELETE TO authenticated
+    USING (bucket_id = 'book-covers' AND public.is_authorized_admin());
+
+-- ============================================================================
+-- 10. DAILY WAZIFA, MONTHLY DUA, BOOK QUIZ SESSIONS, CERTIFICATES,
+--     WELFARE FUNDS LEDGER & PUBLISHED Q&A REPLIES
+-- ============================================================================
+-- See supabase/migrations/003_reference_features_parity.sql for full DDL
+CREATE TABLE IF NOT EXISTS public.daily_wazifas (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    wazifa_date DATE UNIQUE NOT NULL,
+    title TEXT NOT NULL DEFAULT 'Daily Wazifa',
+    durood_text TEXT NOT NULL DEFAULT 'درود شریف',
+    astaghfirullah_text TEXT NOT NULL DEFAULT 'أَسْتَغْفِرُ اللّٰهَ',
+    ayatul_kursi_text TEXT NOT NULL DEFAULT 'آيَةُ الْكُرْسِيِّ',
+    subhan_allahi_text TEXT NOT NULL DEFAULT 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ',
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
+    published_at TIMESTAMPTZ DEFAULT now(),
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.wazifa_introduction (
+    singleton_key BOOLEAN PRIMARY KEY DEFAULT true CHECK (singleton_key = true),
+    intro_text TEXT NOT NULL DEFAULT '',
+    updated_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.wazifa_completions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    wazifa_id UUID NOT NULL REFERENCES public.daily_wazifas(id) ON DELETE CASCADE,
+    participant_id UUID REFERENCES public.participants(id) ON DELETE CASCADE,
+    visitor_id TEXT NOT NULL,
+    part_key TEXT NOT NULL CHECK (part_key IN ('durood', 'astaghfirullah', 'ayatul_kursi', 'subhan_allahi')),
+    recitation_count INTEGER NOT NULL DEFAULT 1,
+    completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_wazifa_completion UNIQUE (wazifa_id, visitor_id, part_key)
+);
+
+CREATE TABLE IF NOT EXISTS public.monthly_isale_sawab_dua (
+    singleton_key BOOLEAN PRIMARY KEY DEFAULT true CHECK (singleton_key = true),
+    id UUID NOT NULL DEFAULT gen_random_uuid(),
+    month_date DATE NOT NULL,
+    title TEXT NOT NULL DEFAULT 'Mahana Isale Sawab',
+    dua_text TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    ameen_count BIGINT NOT NULL DEFAULT 0,
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.book_quiz_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    book_title TEXT NOT NULL,
+    session_title TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended')),
+    certificates_published BOOLEAN NOT NULL DEFAULT false,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ended_at TIMESTAMPTZ,
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.book_quiz_session_winners (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    session_id UUID NOT NULL REFERENCES public.book_quiz_sessions(id) ON DELETE CASCADE,
+    participant_id UUID REFERENCES public.participants(id) ON DELETE SET NULL,
+    rank INTEGER NOT NULL,
+    participant_name TEXT NOT NULL,
+    book_title TEXT NOT NULL,
+    correct_answers INTEGER NOT NULL DEFAULT 0,
+    total_answers INTEGER NOT NULL DEFAULT 0,
+    session_ended_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_book_session_winner_rank UNIQUE (session_id, rank)
+);
+
+CREATE TABLE IF NOT EXISTS public.quiz_certificates (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    session_id UUID REFERENCES public.book_quiz_sessions(id) ON DELETE SET NULL,
+    winner_id UUID REFERENCES public.book_quiz_session_winners(id) ON DELETE SET NULL,
+    participant_id UUID REFERENCES public.participants(id) ON DELETE SET NULL,
+    participant_name TEXT NOT NULL,
+    participant_name_ur TEXT DEFAULT '',
+    book_name TEXT NOT NULL,
+    rank TEXT NOT NULL,
+    score INTEGER NOT NULL DEFAULT 0,
+    total_questions INTEGER NOT NULL DEFAULT 0,
+    certificate_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.welfare_fund_entries (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entry_type TEXT NOT NULL CHECK (entry_type IN ('received', 'utilized')),
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    entry_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    note TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.published_qa_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_name TEXT NOT NULL DEFAULT 'Anonymous',
+    contact TEXT DEFAULT '',
+    question TEXT NOT NULL,
+    answer TEXT,
+    answer_audio_url TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

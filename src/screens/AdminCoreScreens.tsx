@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Archive,
   Award,
+  BookOpen,
   Calendar,
   CheckCircle2,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
   Download,
   Edit2,
   Filter,
+  Plus,
   RotateCcw,
   Search,
   Trash2,
@@ -239,10 +241,29 @@ export const AdminDashboardScreen: React.FC = () => {
 };
 
 export const AdminQuizScreen: React.FC = () => {
-  const { quiz, updateQuiz, archiveCurrentQuiz, adminT, adminIsRtl } = useApp();
+  const {
+    quiz,
+    updateQuiz,
+    archiveCurrentQuiz,
+    bookQuizSessions,
+    bookSessionWinners,
+    startBookQuizSession,
+    endBookQuizSessionAndTop10,
+    toggleBookSessionCertsPublished,
+    generateTop10DraftCertificates,
+    navigate,
+    adminT,
+    adminIsRtl,
+  } = useApp();
   const [form, setForm] = useState<QuizSession>(quiz);
+  const [newBookTitle, setNewBookTitle] = useState('');
+  const [newSessionTitle, setNewSessionTitle] = useState('');
 
-  const handleOptionChange = (key: QuizOptionKey, field: 'text' | 'textUr', value: string) => {
+  const handleOptionChange = (
+    key: QuizOptionKey,
+    field: 'text' | 'textUr' | 'textHi',
+    value: string
+  ) => {
     setForm((prev) => ({
       ...prev,
       options: prev.options.map((o) => (o.key === key ? { ...o, [field]: value } : o)),
@@ -350,6 +371,42 @@ export const AdminQuizScreen: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-primary-text">
+                {adminT.quizParticipationToggleLabel}
+              </span>
+              <select
+                value={form.isActive === false ? 'inactive' : 'active'}
+                onChange={(e) => setForm({ ...form, isActive: e.target.value === 'active' })}
+                className="rounded-control border border-border-subtle px-3.5 py-2.5 text-sm"
+              >
+                <option value="active">{adminT.activeBtn}</option>
+                <option value="inactive">{adminT.pausedBtn} (Closed)</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-primary-text">
+                {adminT.bookSessionsHeading}
+              </span>
+              <select
+                value={form.bookSessionId || ''}
+                onChange={(e) => setForm({ ...form, bookSessionId: e.target.value || undefined })}
+                className="rounded-control border border-border-subtle px-3.5 py-2.5 text-sm"
+              >
+                <option value="">Standalone Quiz (No Book Session)</option>
+                {bookQuizSessions
+                  .filter((s) => s.status === 'active')
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.bookTitle}
+                      {s.sessionTitle ? ` · ${s.sessionTitle}` : ''}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-primary-text">{adminT.questionEn}</span>
               <textarea
                 rows={2}
@@ -367,6 +424,17 @@ export const AdminQuizScreen: React.FC = () => {
                 value={form.questionUr}
                 onChange={(e) => setForm({ ...form, questionUr: e.target.value })}
                 className="rounded-control border border-border-subtle px-3.5 py-2.5 text-sm font-urdu"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold text-primary-text">{adminT.questionHiLabel}</span>
+              <textarea
+                rows={2}
+                dir="ltr"
+                value={form.questionHi || ''}
+                onChange={(e) => setForm({ ...form, questionHi: e.target.value })}
+                placeholder="प्रश्न (हिन्दी)"
+                className="rounded-control border border-border-subtle px-3.5 py-2.5 text-sm"
               />
             </label>
           </div>
@@ -395,6 +463,14 @@ export const AdminQuizScreen: React.FC = () => {
                   onChange={(e) => handleOptionChange(opt.key, 'textUr', e.target.value)}
                   placeholder={`آپشن ${opt.key} (اردو)`}
                   className="rounded-control border border-border-subtle bg-white-surface px-3 py-2 text-sm font-urdu"
+                />
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={opt.textHi || ''}
+                  onChange={(e) => handleOptionChange(opt.key, 'textHi', e.target.value)}
+                  placeholder={`विकल्प ${opt.key} (हिन्दी)`}
+                  className="rounded-control border border-border-subtle bg-white-surface px-3 py-2 text-sm"
                 />
               </div>
             ))}
@@ -491,6 +567,118 @@ export const AdminQuizScreen: React.FC = () => {
           </label>
         </section>
       </form>
+
+      {/* Book-Wise Quiz Sessions & Top 10 Certificates */}
+      <section className="mt-6 bg-white-surface border border-border-subtle rounded-card p-6 space-y-5 shadow-card">
+        <h2
+          className={`text-base font-bold text-deep-emerald flex items-center gap-2 ${
+            adminIsRtl ? 'font-urdu-heading leading-relaxed' : ''
+          }`}
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>{adminT.bookSessionsHeading}</span>
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            value={newBookTitle}
+            onChange={(e) => setNewBookTitle(e.target.value)}
+            placeholder={adminT.bookName}
+            className="rounded-control border border-border-subtle px-3 py-2 text-sm bg-warm-ivory/60"
+          />
+          <input
+            value={newSessionTitle}
+            onChange={(e) => setNewSessionTitle(e.target.value)}
+            placeholder="Session subtitle (e.g., Silsila 15)"
+            className="rounded-control border border-border-subtle px-3 py-2 text-sm bg-warm-ivory/60"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (!newBookTitle.trim()) return;
+              startBookQuizSession(newBookTitle, newSessionTitle);
+              setNewBookTitle('');
+              setNewSessionTitle('');
+            }}
+            className="px-4 py-2 rounded-control bg-deep-emerald text-white text-xs sm:text-sm font-semibold hover:bg-deep-emerald/90 inline-flex items-center justify-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{adminT.startBookSessionBtn}</span>
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {bookQuizSessions.map((sess) => {
+            const winners = bookSessionWinners.filter((w) => w.sessionId === sess.id);
+            return (
+              <div
+                key={sess.id}
+                className="rounded-control border border-border-subtle p-4 bg-warm-ivory/40 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-primary-text">
+                      {sess.bookTitle}
+                      {sess.sessionTitle ? ` · ${sess.sessionTitle}` : ''}
+                    </h3>
+                    <p className="text-xs text-muted-text uppercase">
+                      {sess.status} • Started {new Date(sess.startedAt).toLocaleDateString()}
+                      {sess.endedAt
+                        ? ` • Ended ${new Date(sess.endedAt).toLocaleDateString()}`
+                        : ''}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {sess.status === 'active' ? (
+                      <button
+                        type="button"
+                        onClick={() => endBookQuizSessionAndTop10(sess.id)}
+                        className="px-3 py-1.5 rounded-control bg-deep-emerald text-white text-xs font-semibold hover:bg-deep-emerald/90"
+                      >
+                        {adminT.endSessionTop10Btn}
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => toggleBookSessionCertsPublished(sess.id)}
+                          className="px-3 py-1.5 rounded-control bg-soft-green text-deep-emerald text-xs font-semibold"
+                        >
+                          {sess.certificatesPublished
+                            ? adminT.unpublishSessionCertsBtn
+                            : adminT.publishSessionCertsBtn}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            generateTop10DraftCertificates(sess.id);
+                            navigate('admin-awards');
+                          }}
+                          className="px-3 py-1.5 rounded-control bg-deep-emerald text-white text-xs font-semibold"
+                        >
+                          {adminT.importTop10CertsBtn}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                {winners.length > 0 && (
+                  <div className="pt-2 border-t border-border-subtle flex flex-wrap gap-2">
+                    {winners.map((w) => (
+                      <span
+                        key={w.id}
+                        className="px-2.5 py-1 rounded-md bg-white border border-border-subtle text-[11px] font-medium text-primary-text"
+                      >
+                        #{w.rank} {w.participantName} ({w.correctAnswers}/{w.totalAnswers})
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </AdminShell>
   );
 };

@@ -8,10 +8,12 @@ import {
   HelpCircle,
   Inbox,
   LayoutDashboard,
+  Library,
   LogOut,
   Menu,
   Palette,
   Smartphone,
+  Sparkles,
   Trophy,
   Users,
   UserCheck,
@@ -56,6 +58,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
     { screen: 'admin-dashboard', label: adminT.navDashboard, icon: <LayoutDashboard className="w-4 h-4 shrink-0" /> },
     { screen: 'admin-leaderboard', label: adminT.navLeaderboard, icon: <Trophy className="w-4 h-4 shrink-0" /> },
     { screen: 'admin-quiz', label: adminT.navQuizMgmt, icon: <HelpCircle className="w-4 h-4 shrink-0" /> },
+    { screen: 'admin-wazifa', label: adminT.navWazifa, icon: <Sparkles className="w-4 h-4 shrink-0" /> },
     {
       screen: 'admin-participants',
       label: adminT.navParticipants,
@@ -67,6 +70,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       screen: 'admin-welfare',
       label: adminT.navWelfare,
       icon: <HeartHandshake className="w-4 h-4 shrink-0" />,
+    },
+    {
+      screen: 'admin-books',
+      label: adminT.navBooks,
+      icon: <Library className="w-4 h-4 shrink-0" />,
     },
     {
       screen: 'admin-media',

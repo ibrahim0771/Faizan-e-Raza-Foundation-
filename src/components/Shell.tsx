@@ -16,6 +16,7 @@ import {
   Mail,
   Pause,
   Play,
+  Sparkles,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -91,6 +92,7 @@ export const PublicShell: React.FC<PublicShellProps> = ({
   ];
 
   const desktopModules: { screen: ScreenId; label: string; icon: React.ReactNode }[] = [
+    { screen: 'daily-wazifa', label: t.dailyWazifa, icon: <Sparkles className="w-4 h-4" /> },
     { screen: 'introduction', label: t.foundationIntro, icon: <Landmark className="w-4 h-4" /> },
     { screen: 'awards', label: t.awards, icon: <Award className="w-4 h-4" /> },
     { screen: 'welfare', label: t.welfare, icon: <HeartHandshake className="w-4 h-4" /> },

@@ -241,6 +241,11 @@ export const UserProfileScreen: React.FC = () => {
 
   const modules = [
     {
+      screen: 'daily-wazifa' as const,
+      label: t.dailyWazifa,
+      icon: <Sparkles className="w-5 h-5 text-deep-emerald" />,
+    },
+    {
       screen: 'introduction' as const,
       label: t.foundationIntro,
       icon: <Landmark className="w-5 h-5 text-deep-emerald" />,

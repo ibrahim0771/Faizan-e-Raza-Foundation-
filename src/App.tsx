@@ -54,9 +54,13 @@ import {
   AdminLeadershipScreen,
 } from './screens/AdminOrgScreens';
 import { AdminLoginScreen } from './screens/AdminLoginScreen';
+import { AdminBooksScreen } from './screens/AdminBooksScreen';
+import { AdminWazifaScreen } from './screens/AdminWazifaScreen';
+import { DailyWazifaScreen } from './screens/DailyWazifaScreen';
+import { InAppPdfReader } from './components/InAppPdfReader';
 
 const ScreenRouter: React.FC = () => {
-  const { screen, isAdminAuthenticated, isAdminRoute, participant } = useApp();
+  const { screen, isAdminAuthenticated, isAdminRoute, participant, readerBook, books, closeBookReader } = useApp();
 
   // Separate Admin Portal Route Gate (/secure-admin-portal or #/secure-admin-portal)
   const isAtAdminUrl = isAdminRoute || detectAdminRoute();
@@ -69,6 +73,12 @@ const ScreenRouter: React.FC = () => {
       }
       // Normal participant attempting to access admin pages is redirected away
       return participant ? <HomeScreen /> : <WelcomeScreen />;
+    }
+    if (screen === 'book-reader') {
+      const targetBook = readerBook || books[0];
+      if (targetBook) {
+        return <InAppPdfReader book={targetBook} onClose={closeBookReader} />;
+      }
     }
     if (screen === 'admin-login') {
       return <AdminDashboardScreen />;
@@ -84,6 +94,8 @@ const ScreenRouter: React.FC = () => {
       return <HomeScreen />;
     case 'daily-quiz':
       return <DailyQuizScreen />;
+    case 'daily-wazifa':
+      return <DailyWazifaScreen />;
     case 'quiz-submitted':
       return <QuizSubmittedScreen />;
     case 'quiz-results':
@@ -116,6 +128,14 @@ const ScreenRouter: React.FC = () => {
       return <BooksLibraryScreen />;
     case 'book-detail':
       return <BookDetailScreen />;
+    case 'book-reader': {
+      const targetBook = readerBook || books[0];
+      return targetBook ? (
+        <InAppPdfReader book={targetBook} onClose={closeBookReader} />
+      ) : (
+        <BooksLibraryScreen />
+      );
+    }
     case 'contact':
       return <ContactInquiryScreen />;
     case 'profile':
@@ -130,6 +150,8 @@ const ScreenRouter: React.FC = () => {
       return <AdminLeaderboardScreen />;
     case 'admin-quiz':
       return <AdminQuizScreen />;
+    case 'admin-wazifa':
+      return <AdminWazifaScreen />;
     case 'admin-participants':
       return <AdminParticipantsScreen />;
     case 'admin-archive':
@@ -138,6 +160,8 @@ const ScreenRouter: React.FC = () => {
       return <AdminAwardsScreen />;
     case 'admin-welfare':
       return <AdminWelfareScreen />;
+    case 'admin-books':
+      return <AdminBooksScreen />;
     case 'admin-media':
       return <AdminMediaScreen />;
     case 'admin-leadership':

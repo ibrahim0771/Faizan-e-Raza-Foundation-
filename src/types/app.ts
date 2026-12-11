@@ -5,6 +5,7 @@ export type ScreenId =
   | 'welcome'
   | 'home'
   | 'daily-quiz'
+  | 'daily-wazifa'
   | 'quiz-submitted'
   | 'quiz-results'
   | 'introduction'
@@ -21,6 +22,7 @@ export type ScreenId =
   | 'poetry-reading'
   | 'books'
   | 'book-detail'
+  | 'book-reader'
   | 'contact'
   | 'profile'
   | 'language'
@@ -28,10 +30,12 @@ export type ScreenId =
   | 'admin-dashboard'
   | 'admin-leaderboard'
   | 'admin-quiz'
+  | 'admin-wazifa'
   | 'admin-participants'
   | 'admin-archive'
   | 'admin-awards'
   | 'admin-welfare'
+  | 'admin-books'
   | 'admin-media'
   | 'admin-leadership'
   | 'admin-branding'
@@ -43,6 +47,7 @@ export interface QuizOption {
   key: QuizOptionKey;
   text: string;
   textUr: string;
+  textHi?: string;
 }
 
 export interface QuizSession {
@@ -55,6 +60,7 @@ export interface QuizSession {
   schedule: string;
   question: string;
   questionUr: string;
+  questionHi?: string;
   options: QuizOption[];
   correctAnswer: QuizOptionKey;
   explanation: string;
@@ -64,6 +70,8 @@ export interface QuizSession {
   nextSchedule: string;
   studyGroupLink: string;
   publishedAt: string;
+  isActive?: boolean;
+  bookSessionId?: string;
 }
 
 export interface QuizParticipant {
@@ -106,11 +114,90 @@ export interface WelfareCampaign {
 }
 
 export interface WelfareState {
-  status: 'active' | 'paused';
+  status: 'active' | 'paused' | 'hidden';
   activeSummary: string;
   pausedSummary: string;
   expectedResumption: string;
   campaigns: WelfareCampaign[];
+}
+
+export interface WelfareFundEntry {
+  id: string;
+  entryType: 'received' | 'utilized';
+  amount: number;
+  entryDate: string;
+  note: string;
+  status: 'draft' | 'published';
+  createdAt?: string;
+}
+
+export type WazifaPartKey = 'durood' | 'astaghfirullah' | 'ayatul_kursi' | 'subhan_allahi';
+
+export interface DailyWazifaItem {
+  id: string;
+  wazifaDate: string;
+  title: string;
+  duroodText: string;
+  astaghfirullahText: string;
+  ayatulKursiText: string;
+  subhanAllahiText: string;
+  status: 'draft' | 'published' | 'archived';
+  publishedAt?: string;
+}
+
+export interface MonthlyIsaleSawabDua {
+  id: string;
+  monthDate: string;
+  title: string;
+  duaText: string;
+  status: 'draft' | 'published';
+  ameenCount: number;
+}
+
+export interface BookQuizSession {
+  id: string;
+  bookTitle: string;
+  sessionTitle?: string;
+  status: 'active' | 'ended';
+  certificatesPublished: boolean;
+  startedAt: string;
+  endedAt?: string;
+}
+
+export interface BookSessionWinner {
+  id: string;
+  sessionId: string;
+  rank: number;
+  participantName: string;
+  bookTitle: string;
+  correctAnswers: number;
+  totalAnswers: number;
+  sessionEndedAt: string;
+}
+
+export interface QuizCertificate {
+  id: string;
+  sessionId?: string;
+  winnerId?: string;
+  participantName: string;
+  participantNameUr: string;
+  bookName: string;
+  rank: string;
+  score: number;
+  totalQuestions: number;
+  certificateDate: string;
+  status: 'draft' | 'published';
+}
+
+export interface PublishedQAItem {
+  id: string;
+  senderName: string;
+  contact: string;
+  question: string;
+  answer: string;
+  answerAudioUrl?: string;
+  status: 'pending' | 'published';
+  createdAt: string;
 }
 
 export type AudioCategory =
@@ -164,11 +251,29 @@ export interface BookItem {
   title: string;
   author: string;
   category: string;
+  language?: LanguageCode;
   pagesCount: string;
+  totalPages?: number;
   currentStudyPages?: string;
   description: string;
   coverUrl: string;
   pdfUrl: string;
+  pdfStoragePath?: string;
+  coverStoragePath?: string;
+  fileSizeBytes?: number;
+  isPublished?: boolean;
+  isFeatured?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReadingProgressRecord {
+  bookId: string;
+  participantId: string;
+  lastPage: number;
+  totalPages: number;
+  bookmarks: number[];
+  updatedAt: string;
 }
 
 export interface LeadershipMember {
@@ -186,7 +291,12 @@ export interface FoundationIntroData {
   reformativeObjectives: string;
 }
 
-export type InquiryType = 'Ask a Question' | 'Volunteer' | 'Assistance' | 'General Inquiry';
+export type InquiryType =
+  | 'Ask a Question'
+  | 'Volunteer'
+  | 'Assistance'
+  | 'Donation'
+  | 'General Inquiry';
 
 export interface InquiryItem {
   id: string;
@@ -197,6 +307,9 @@ export interface InquiryItem {
   message: string;
   date: string;
   notifyFuture?: boolean;
+  answer?: string;
+  answerAudioUrl?: string;
+  qaStatus?: 'pending' | 'published';
 }
 
 export interface UserProfileData {

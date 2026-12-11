@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import {
+  Archive,
   Award,
   CheckCircle2,
   ExternalLink,
+  History,
   Lock,
   Share2,
   Trophy,
@@ -11,28 +13,39 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PublicShell } from '../components/Shell';
-import { QuizOptionKey } from '../types/app';
+import { ArchivedQuiz, QuizOptionKey } from '../types/app';
 
 export const DailyQuizScreen: React.FC = () => {
   const {
     quiz,
+    archivedQuizzes,
     participant,
+    mySubmissions,
     userProfile,
     userSubmission,
     submitQuizAnswer,
     navigate,
     t,
+    language,
     shareContent,
+    shareOnWhatsApp,
   } = useApp();
 
   const [selected, setSelected] = useState<QuizOptionKey>(
     userSubmission?.selectedOption || 'B'
   );
   const [submitting, setSubmitting] = useState(false);
+  const [viewingArchive, setViewingArchive] = useState<ArchivedQuiz | null>(null);
 
-  // If already locked for this session, redirect or show submitted banner CTA
-  const isLocked = Boolean(userSubmission);
+  const isQuizActive = quiz.isActive !== false;
+  // If already locked for this session, or quiz inactive
+  const isLocked = Boolean(userSubmission) || !isQuizActive;
   const activeName = participant?.display_name || userProfile.name;
+
+  const sessionCorrectScore = mySubmissions.reduce(
+    (sum, sub) => sum + (sub.is_correct ? 1 : sub.correct_answers || 0),
+    0
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,10 +90,26 @@ export const DailyQuizScreen: React.FC = () => {
           {/* Study Session Metadata Card */}
           <section className="bg-soft-green border border-border-subtle rounded-card p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-lg bg-deep-emerald text-white text-xs font-semibold tabular-nums">
-                {t.sessionLabel} #{quiz.sessionNumber} • {t.silsilaLabel} {quiz.silsilaNumber}
-              </span>
-              <span className="text-xs font-semibold text-deep-emerald">{quiz.schedule}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-lg bg-deep-emerald text-white text-xs font-semibold tabular-nums">
+                  {t.sessionLabel} #{quiz.sessionNumber} • {t.silsilaLabel} {quiz.silsilaNumber}
+                </span>
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    isQuizActive
+                      ? 'bg-white border border-deep-emerald/30 text-deep-emerald'
+                      : 'bg-amber-50 border border-amber-300 text-amber-800'
+                  }`}
+                >
+                  {isQuizActive ? t.quizStatusActive : t.quizStatusInactive}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-deep-emerald bg-antique-gold-soft px-2.5 py-1 rounded-full border border-antique-gold/50">
+                  {t.yourSessionScoreLabel}: {sessionCorrectScore}
+                </span>
+                <span className="text-xs font-semibold text-deep-emerald">{quiz.schedule}</span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
@@ -111,21 +140,76 @@ export const DailyQuizScreen: React.FC = () => {
               <span className="text-xs font-semibold text-sage-text uppercase tracking-wider">
                 {t.questionOfDay}
               </span>
-              <h2 className="text-lg sm:text-xl font-bold text-primary-text leading-snug">
-                {quiz.question}
-              </h2>
-              {quiz.questionUr && (
-                <p
-                  className="font-urdu text-base sm:text-lg text-secondary-text pt-1"
-                  dir="rtl"
-                  lang="ur"
-                >
-                  {quiz.questionUr}
-                </p>
+              {viewingArchive ? (
+                <div className="space-y-3">
+                  <div className="rounded-control bg-amber-50 border border-amber-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-amber-900">
+                      #{viewingArchive.session.sessionNumber} • {viewingArchive.session.bookName} —{' '}
+                      {t.archivedQuizNotice}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setViewingArchive(null)}
+                      className="text-xs font-bold text-deep-emerald underline"
+                    >
+                      {t.returnTodayQuizBtn}
+                    </button>
+                  </div>
+                  <h2 className="text-lg font-bold text-primary-text">
+                    {viewingArchive.session.question}
+                  </h2>
+                  {viewingArchive.session.questionUr && (
+                    <p className="font-urdu text-base text-secondary-text" dir="rtl" lang="ur">
+                      {viewingArchive.session.questionUr}
+                    </p>
+                  )}
+                  <div className="space-y-2 pt-2">
+                    {viewingArchive.session.options.map((o) => (
+                      <div
+                        key={o.key}
+                        className={`p-3 rounded-control border text-sm flex items-center justify-between gap-2 ${
+                          o.key === viewingArchive.session.correctAnswer
+                            ? 'bg-soft-green border-deep-emerald font-semibold text-deep-emerald'
+                            : 'bg-warm-ivory border-border-subtle text-primary-text'
+                        }`}
+                      >
+                        <span>
+                          {o.key}. {o.text}
+                        </span>
+                        {o.textUr && (
+                          <span className="font-urdu text-sm" dir="rtl" lang="ur">
+                            {o.textUr}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h2 className="text-lg sm:text-xl font-bold text-primary-text leading-snug">
+                    {language === 'hi' && quiz.questionHi ? quiz.questionHi : quiz.question}
+                  </h2>
+                  {quiz.questionUr && (
+                    <p
+                      className="font-urdu text-base sm:text-lg text-secondary-text pt-1"
+                      dir="rtl"
+                      lang="ur"
+                    >
+                      {quiz.questionUr}
+                    </p>
+                  )}
+                </>
               )}
             </div>
 
-            {isLocked && (
+            {!viewingArchive && !isQuizActive && (
+              <div className="bg-amber-50 border border-amber-200 rounded-control p-3.5 text-xs font-semibold text-amber-900">
+                {t.quizInactiveNotice}
+              </div>
+            )}
+
+            {!viewingArchive && isLocked && userSubmission && (
               <div className="bg-soft-green border border-deep-emerald/40 rounded-control p-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-sm font-semibold text-deep-emerald">
                   <Lock className="w-4 h-4 shrink-0" />
@@ -174,7 +258,7 @@ export const DailyQuizScreen: React.FC = () => {
                           isSelected ? 'font-semibold text-primary-text' : 'text-primary-text'
                         }`}
                       >
-                        {opt.text}
+                        {language === 'hi' && opt.textHi ? opt.textHi : opt.text}
                       </span>
                     </div>
                     {opt.textUr && (
@@ -209,15 +293,73 @@ export const DailyQuizScreen: React.FC = () => {
                 )}
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-control bg-deep-emerald text-white text-sm font-semibold hover:bg-deep-emerald/90 transition-colors disabled:opacity-60"
-              >
-                <span>{submitting ? 'Submitting...' : isLocked ? t.viewSubmitted : t.submitAnswer}</span>
-              </button>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="submit"
+                  disabled={submitting || (!isQuizActive && !userSubmission)}
+                  className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-control bg-deep-emerald text-white text-sm font-semibold hover:bg-deep-emerald/90 transition-colors disabled:opacity-60"
+                >
+                  <span>
+                    {submitting
+                      ? 'Submitting...'
+                      : userSubmission
+                      ? t.viewSubmitted
+                      : t.submitAnswer}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareOnWhatsApp(
+                      `${t.dailyStudyQuiz} #${quiz.sessionNumber}`,
+                      `${quiz.bookName} (${quiz.pages})\n${quiz.question}`,
+                      'quiz',
+                      quiz.id
+                    )
+                  }
+                  className="px-4 py-3 rounded-control bg-soft-green border border-border-subtle text-deep-emerald text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-sage-green/25"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span>{t.shareWhatsappBtn}</span>
+                </button>
+              </div>
             </div>
           </form>
+
+          {/* Previous Quizzes Archive Browser */}
+          {archivedQuizzes.length > 0 && (
+            <section className="bg-white-surface border border-border-subtle rounded-card p-5 shadow-card space-y-3">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-deep-emerald shrink-0" />
+                <h3 className="text-sm font-bold text-primary-text">{t.previousQuizzesBtn}</h3>
+              </div>
+              <div className="space-y-2">
+                {archivedQuizzes.slice(0, 6).map((arch) => (
+                  <div
+                    key={arch.id}
+                    className="rounded-control bg-warm-ivory border border-border-subtle px-3.5 py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-primary-text truncate">
+                        #{arch.session.sessionNumber} • {arch.session.topic}
+                      </p>
+                      <p className="text-[11px] text-muted-text truncate">
+                        {arch.session.bookName} • {arch.archivedAt}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setViewingArchive(arch)}
+                      className="px-3 py-1.5 rounded-control bg-soft-green text-deep-emerald text-xs font-semibold shrink-0 hover:bg-deep-emerald hover:text-white transition-colors"
+                    >
+                      <Archive className="w-3.5 h-3.5 inline me-1" />
+                      View
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Right / Secondary Column: Results link & Next Lesson */}

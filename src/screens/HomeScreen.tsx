@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   Landmark,
   Mail,
+  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PublicShell } from '../components/Shell';
@@ -100,14 +101,24 @@ export const HomeScreen: React.FC = () => {
             <span className="text-xs font-medium text-soft-green tabular-nums">
               {sessionParticipantCount} {t.participantsToday}
             </span>
-            <button
-              type="button"
-              onClick={() => navigate(userSubmission ? 'quiz-submitted' : 'daily-quiz')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-white-surface text-deep-emerald text-sm font-semibold hover:bg-soft-green transition-colors"
-            >
-              <span>{userSubmission ? t.viewSubmitted : t.startQuiz}</span>
-              <ForwardArrow className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => navigate(userSubmission ? 'quiz-submitted' : 'daily-quiz')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-white-surface text-deep-emerald text-sm font-semibold hover:bg-soft-green transition-colors"
+              >
+                <span>{userSubmission ? t.viewSubmitted : t.startQuiz}</span>
+                <ForwardArrow className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('daily-wazifa')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-sage-green/35 border border-white/25 text-white text-sm font-semibold hover:bg-sage-green/55 transition-colors"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{t.dailyWazifa}</span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -179,9 +190,16 @@ export const HomeScreen: React.FC = () => {
                   <HeartHandshake className="w-6 h-6" strokeWidth={1.8} />
                 </span>
                 <div className="flex flex-col gap-1 min-w-0">
-                  <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
-                    {t.welfare}
-                  </h4>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-base sm:text-lg font-bold text-primary-text font-urdu-heading">
+                      {t.welfare}
+                    </h4>
+                    {welfare.status === 'paused' && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-semibold">
+                        ⏸ {t.servicePausedBadge}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
                     {t.welfareDesc}
                   </p>
@@ -267,7 +285,7 @@ export const HomeScreen: React.FC = () => {
                   <BookOpen className="w-5 h-5" strokeWidth={1.8} />
                 </span>
                 <span className="text-xs font-semibold text-sage-text tabular-nums">
-                  {books.length}
+                  {books.filter((b) => b.isPublished !== false).length}
                 </span>
               </div>
               <div>

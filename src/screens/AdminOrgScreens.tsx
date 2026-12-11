@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RotateCcw, Search, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, MessageCircle, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { AdminShell, ConfirmDialog } from '../components/AdminShell';
 import { InquiryType, LeadershipMember } from '../types/app';
@@ -246,16 +246,21 @@ export const AdminBrandingScreen: React.FC = () => {
 };
 
 export const AdminInboxScreen: React.FC = () => {
-  const { inquiries, deleteInquiry, adminT } = useApp();
+  const { inquiries, deleteInquiry, publishInquiryReply, adminT } = useApp();
   const [typeFilter, setTypeFilter] = useState<'All' | InquiryType>('All');
   const [query, setQuery] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [replyTargetId, setReplyTargetId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replyAudioFile, setReplyAudioFile] = useState<File | null>(null);
+  const [savingReply, setSavingReply] = useState(false);
 
   const types: ('All' | InquiryType)[] = [
     'All',
     'Ask a Question',
     'Volunteer',
     'Assistance',
+    'Donation',
     'General Inquiry',
   ];
 
@@ -350,20 +355,53 @@ export const AdminInboxScreen: React.FC = () => {
                       {inq.contact}
                     </td>
                     <td className="px-4 py-3.5 text-sm text-secondary-text min-w-[240px]">
-                      {inq.message}
+                      <p>{inq.message}</p>
+                      {inq.answer && (
+                        <p className="text-xs text-deep-emerald mt-1 bg-soft-green/60 px-2 py-1 rounded">
+                          A ({inq.qaStatus || 'published'}): {inq.answer}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-muted-text tabular-nums whitespace-nowrap">
                       {inq.date}
                     </td>
                     <td className="px-4 py-3.5 text-end whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(inq.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-error-red/30 text-error-red text-xs font-semibold hover:bg-error-red/5"
-                      >
-                        <Trash2 className="w-3 h-3 shrink-0" />
-                        <span>{adminT.deleteBtn}</span>
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        {inq.type === 'Ask a Question' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyTargetId(replyTargetId === inq.id ? null : inq.id);
+                              setReplyText(inq.answer || '');
+                              setReplyAudioFile(null);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-soft-green text-deep-emerald text-xs font-semibold hover:bg-deep-emerald hover:text-white transition-colors"
+                          >
+                            <CheckCircle2 className="w-3 h-3 shrink-0" />
+                            <span>Q&amp;A</span>
+                          </button>
+                        )}
+                        {inq.contact && /\d{6,}/.test(inq.contact) && (
+                          <a
+                            href={`https://wa.me/${inq.contact.replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border-subtle text-deep-emerald text-xs font-semibold hover:bg-soft-green"
+                            title={adminT.replyWhatsappBtn}
+                          >
+                            <MessageCircle className="w-3 h-3 shrink-0" />
+                            <span>WA</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setConfirmId(inq.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-error-red/30 text-error-red text-xs font-semibold hover:bg-error-red/5"
+                        >
+                          <Trash2 className="w-3 h-3 shrink-0" />
+                          <span>{adminT.deleteBtn}</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -383,6 +421,71 @@ export const AdminInboxScreen: React.FC = () => {
           setConfirmId(null);
         }}
       />
+
+      {replyTargetId && (
+        <div className="mt-4 bg-white-surface border border-deep-emerald/40 rounded-card p-5 shadow-card space-y-3">
+          <h3 className="text-sm font-bold text-deep-emerald">{adminT.publishQaAnswerBtn}</h3>
+          <textarea
+            rows={3}
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+            placeholder={adminT.qaReplyPlaceholder}
+            className="w-full rounded-control border border-border-subtle px-3 py-2 text-sm bg-warm-ivory"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-soft-green text-deep-emerald text-xs font-semibold cursor-pointer">
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {replyAudioFile ? replyAudioFile.name : adminT.attachAudioAnswerLabel}
+              </span>
+              <input
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={(e) => setReplyAudioFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={savingReply}
+                onClick={async () => {
+                  setSavingReply(true);
+                  await publishInquiryReply({
+                    inquiryId: replyTargetId,
+                    answerText: replyText,
+                    audioFile: replyAudioFile,
+                    publishStatus: 'pending',
+                  });
+                  setSavingReply(false);
+                  setReplyTargetId(null);
+                }}
+                className="px-3 py-2 rounded-control border border-border-subtle text-xs font-semibold"
+              >
+                {adminT.keepPendingBtn}
+              </button>
+              <button
+                type="button"
+                disabled={savingReply}
+                onClick={async () => {
+                  setSavingReply(true);
+                  await publishInquiryReply({
+                    inquiryId: replyTargetId,
+                    answerText: replyText,
+                    audioFile: replyAudioFile,
+                    publishStatus: 'published',
+                  });
+                  setSavingReply(false);
+                  setReplyTargetId(null);
+                }}
+                className="px-4 py-2 rounded-control bg-deep-emerald text-white text-xs font-semibold"
+              >
+                {adminT.publishQaAnswerBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AdminShell>
   );
 };

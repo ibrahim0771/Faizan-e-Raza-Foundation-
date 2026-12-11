@@ -1,12 +1,37 @@
 import React, { useState } from 'react';
-import { Edit2, Plus, Trash2, Upload } from 'lucide-react';
+import {
+  Coins,
+  Edit2,
+  Eye,
+  EyeOff,
+  FileCheck2,
+  MessageCircle,
+  Plus,
+  Printer,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { AdminShell, ConfirmDialog } from '../components/AdminShell';
 import { ARTWORK_CERTIFICATE, createBookCover } from '../assets/artworks';
-import { AudioCategory, AwardItem, PoetryCategory, WelfareCampaign } from '../types/app';
+import { getTodayIndiaDate, openPrintableCertificate } from '../lib/referenceFeaturesService';
+import { AudioCategory, AwardItem, PoetryCategory, QuizCertificate, WelfareCampaign } from '../types/app';
 
 export const AdminAwardsScreen: React.FC = () => {
-  const { awards, addAward, updateAward, deleteAward, adminT, adminIsRtl } = useApp();
+  const {
+    awards,
+    addAward,
+    updateAward,
+    deleteAward,
+    quizCertificates,
+    bookQuizSessions,
+    saveQuizCertificate,
+    toggleQuizCertificateStatus,
+    deleteQuizCertificate,
+    branding,
+    adminT,
+    adminIsRtl,
+  } = useApp();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [sessionDetails, setSessionDetails] = useState('Silsila 14 • Annual Honors');
@@ -15,6 +40,54 @@ export const AdminAwardsScreen: React.FC = () => {
   const [imageUrl, setImageUrl] = useState(ARTWORK_CERTIFICATE);
   const [holdersText, setHoldersText] = useState('1st | Hafiz Salman Qadri | Gold Shield');
   const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  // Printable Quiz Certificates state
+  const [certEditId, setCertEditId] = useState<string | undefined>(undefined);
+  const [certSessionId, setCertSessionId] = useState<string>('');
+  const [certNameEn, setCertNameEn] = useState('');
+  const [certNameUr, setCertNameUr] = useState('');
+  const [certBook, setCertBook] = useState('');
+  const [certRank, setCertRank] = useState('1st');
+  const [certScore, setCertScore] = useState<number>(28);
+  const [certTotal, setCertTotal] = useState<number>(30);
+  const [certDate, setCertDate] = useState(getTodayIndiaDate());
+  const [certStatus, setCertStatus] = useState<'draft' | 'published'>('published');
+  const [certSearch, setCertSearch] = useState('');
+
+  const resetCertForm = () => {
+    setCertEditId(undefined);
+    setCertSessionId('');
+    setCertNameEn('');
+    setCertNameUr('');
+    setCertBook('');
+    setCertRank('1st');
+    setCertScore(28);
+    setCertTotal(30);
+    setCertDate(getTodayIndiaDate());
+    setCertStatus('published');
+  };
+
+  const handleSaveCert = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveQuizCertificate({
+      id: certEditId,
+      sessionId: certSessionId || undefined,
+      participantName: certNameEn.trim(),
+      participantNameUr: certNameUr.trim(),
+      bookName: certBook.trim(),
+      rank: certRank.trim(),
+      score: certScore,
+      totalQuestions: certTotal,
+      certificateDate: certDate,
+      status: certStatus,
+    });
+    resetCertForm();
+  };
+
+  const filteredCerts = quizCertificates.filter((c) => {
+    const q = certSearch.trim().toLowerCase();
+    return !q || c.participantName.toLowerCase().includes(q) || c.bookName.toLowerCase().includes(q);
+  });
 
   const resetForm = () => {
     setEditingId(null);
@@ -261,6 +334,225 @@ export const AdminAwardsScreen: React.FC = () => {
           setConfirmId(null);
         }}
       />
+
+      {/* Printable Bilingual Quiz Certificates Management */}
+      <section className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form
+          onSubmit={handleSaveCert}
+          className="lg:col-span-5 bg-white-surface border border-antique-gold/60 rounded-card p-6 space-y-3.5 shadow-card"
+        >
+          <div className="flex items-center justify-between">
+            <h2
+              className={`text-base font-bold text-deep-emerald flex items-center gap-2 ${
+                adminIsRtl ? 'font-urdu-heading leading-relaxed' : ''
+              }`}
+            >
+              <FileCheck2 className="w-4 h-4 shrink-0" />
+              <span>{adminT.certificatesSectionHeading}</span>
+            </h2>
+            {certEditId && (
+              <button
+                type="button"
+                onClick={resetCertForm}
+                className="text-xs text-muted-text font-semibold"
+              >
+                {adminT.cancelEdit}
+              </button>
+            )}
+          </div>
+
+          <select
+            value={certSessionId}
+            onChange={(e) => {
+              const sid = e.target.value;
+              setCertSessionId(sid);
+              const found = bookQuizSessions.find((s) => s.id === sid);
+              if (found && !certEditId) setCertBook(found.bookTitle);
+            }}
+            className="w-full rounded-control border border-border-subtle px-3 py-2 text-xs bg-warm-ivory/60"
+          >
+            <option value="">Manual Certificate (No Session)</option>
+            {bookQuizSessions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.bookTitle} ({s.status})
+              </option>
+            ))}
+          </select>
+
+          <input
+            required
+            value={certNameEn}
+            onChange={(e) => setCertNameEn(e.target.value)}
+            placeholder={adminT.certNameEnLabel}
+            className="w-full rounded-control border border-border-subtle px-3 py-2 text-sm"
+          />
+          <input
+            value={certNameUr}
+            onChange={(e) => setCertNameUr(e.target.value)}
+            dir="rtl"
+            placeholder={adminT.certNameUrLabel}
+            className="w-full rounded-control border border-border-subtle px-3 py-2 text-sm font-urdu"
+          />
+          <input
+            required
+            value={certBook}
+            onChange={(e) => setCertBook(e.target.value)}
+            placeholder={adminT.certBookLabel}
+            className="w-full rounded-control border border-border-subtle px-3 py-2 text-sm"
+          />
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <input
+              required
+              value={certRank}
+              onChange={(e) => setCertRank(e.target.value)}
+              placeholder={adminT.certRankLabel}
+              className="rounded-control border border-border-subtle px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              min={0}
+              required
+              value={certScore}
+              onChange={(e) => setCertScore(Number(e.target.value))}
+              placeholder={adminT.certScoreLabel}
+              className="rounded-control border border-border-subtle px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              min={0}
+              required
+              value={certTotal}
+              onChange={(e) => setCertTotal(Number(e.target.value))}
+              placeholder={adminT.certTotalLabel}
+              className="rounded-control border border-border-subtle px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <input
+              type="date"
+              required
+              value={certDate}
+              onChange={(e) => setCertDate(e.target.value)}
+              className="rounded-control border border-border-subtle px-3 py-2 text-sm"
+            />
+            <select
+              value={certStatus}
+              onChange={(e) => setCertStatus(e.target.value as 'draft' | 'published')}
+              className="rounded-control border border-border-subtle px-3 py-2 text-sm"
+            >
+              <option value="published">{adminT.publishedBadge}</option>
+              <option value="draft">{adminT.draftUnpublishedBadge}</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                const draft: QuizCertificate = {
+                  id: certEditId || 'preview',
+                  participantName: certNameEn || 'Participant Name',
+                  participantNameUr: certNameUr,
+                  bookName: certBook || 'Study Book',
+                  rank: certRank || '1st',
+                  score: certScore,
+                  totalQuestions: certTotal,
+                  certificateDate: certDate,
+                  status: certStatus,
+                };
+                openPrintableCertificate(draft, branding.foundationName);
+              }}
+              className="flex-1 py-2 px-3 rounded-control border border-deep-emerald text-deep-emerald text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>{adminT.previewPrintCertBtn}</span>
+            </button>
+            <button
+              type="submit"
+              className="flex-1 py-2 px-4 rounded-control bg-deep-emerald text-white text-sm font-semibold hover:bg-deep-emerald/90"
+            >
+              {adminT.saveCertBtn}
+            </button>
+          </div>
+        </form>
+
+        <section className="lg:col-span-7 bg-white-surface border border-border-subtle rounded-card p-6 space-y-4 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-primary-text">
+              {adminT.certificatesSectionHeading} ({filteredCerts.length})
+            </h3>
+            <input
+              value={certSearch}
+              onChange={(e) => setCertSearch(e.target.value)}
+              placeholder="Search participant or book..."
+              className="rounded-control border border-border-subtle px-3 py-1.5 text-xs bg-warm-ivory"
+            />
+          </div>
+
+          <div className="space-y-2.5">
+            {filteredCerts.map((cert) => (
+              <div
+                key={cert.id}
+                className="rounded-control border border-border-subtle p-3.5 bg-warm-ivory/40 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div>
+                  <p className="text-sm font-bold text-primary-text">
+                    {cert.participantName} {cert.participantNameUr ? `· ${cert.participantNameUr}` : ''}
+                  </p>
+                  <p className="text-xs text-secondary-text">
+                    Rank {cert.rank} • {cert.score}/{cert.totalQuestions} • {cert.bookName} •{' '}
+                    <span className="uppercase font-semibold">{cert.status}</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openPrintableCertificate(cert, branding.foundationName)}
+                    className="p-1.5 rounded bg-soft-green text-deep-emerald"
+                    title={adminT.previewPrintCertBtn}
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCertEditId(cert.id);
+                      setCertSessionId(cert.sessionId || '');
+                      setCertNameEn(cert.participantName);
+                      setCertNameUr(cert.participantNameUr || '');
+                      setCertBook(cert.bookName);
+                      setCertRank(cert.rank);
+                      setCertScore(cert.score);
+                      setCertTotal(cert.totalQuestions);
+                      setCertDate(cert.certificateDate);
+                      setCertStatus(cert.status);
+                    }}
+                    className="px-2 py-1 rounded bg-white border border-border-subtle text-xs font-semibold text-primary-text"
+                  >
+                    {adminT.editBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleQuizCertificateStatus(cert.id)}
+                    className="px-2 py-1 rounded bg-white border border-border-subtle text-xs font-semibold text-deep-emerald"
+                  >
+                    {cert.status === 'published' ? adminT.unpublishBookBtn : adminT.publishBookBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteQuizCertificate(cert.id)}
+                    className="p-1.5 rounded text-error-red hover:bg-red-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </section>
     </AdminShell>
   );
 };
@@ -272,6 +564,10 @@ export const AdminWelfareScreen: React.FC = () => {
     addWelfareCampaign,
     updateWelfareCampaign,
     deleteWelfareCampaign,
+    welfareFunds,
+    addWelfareFundEntry,
+    toggleWelfareFundPublish,
+    deleteWelfareFundEntry,
     inquiries,
     adminT,
     adminIsRtl,
@@ -288,9 +584,30 @@ export const AdminWelfareScreen: React.FC = () => {
   const [campDesc, setCampDesc] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
+  const [fundType, setFundType] = useState<'received' | 'utilized'>('received');
+  const [fundAmount, setFundAmount] = useState('');
+  const [fundDate, setFundDate] = useState(getTodayIndiaDate());
+  const [fundNote, setFundNote] = useState('');
+  const [fundStatus, setFundStatus] = useState<'draft' | 'published'>('published');
+
   const welfareRequests = inquiries.filter(
-    (i) => i.type === 'Volunteer' || i.type === 'Assistance'
+    (i) => i.type === 'Volunteer' || i.type === 'Assistance' || i.type === 'Donation'
   );
+
+  const handleAddFund = (e: React.FormEvent) => {
+    e.preventDefault();
+    const numeric = Number(fundAmount);
+    if (!numeric || numeric <= 0 || !fundNote.trim()) return;
+    addWelfareFundEntry({
+      entryType: fundType,
+      amount: numeric,
+      entryDate: fundDate,
+      note: fundNote.trim(),
+      status: fundStatus,
+    });
+    setFundAmount('');
+    setFundNote('');
+  };
 
   const handleSaveCampaign = (e: React.FormEvent) => {
     e.preventDefault();
@@ -327,11 +644,11 @@ export const AdminWelfareScreen: React.FC = () => {
           >
             {adminT.serviceStatusToggle}
           </h2>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => updateWelfareStatus('active', pausedText, resumption, activeText)}
-              className={`py-2.5 px-3 rounded-control text-sm font-semibold border transition-colors ${
+              className={`py-2.5 px-2.5 rounded-control text-xs sm:text-sm font-semibold border transition-colors ${
                 welfare.status === 'active'
                   ? 'bg-deep-emerald text-white border-deep-emerald'
                   : 'bg-warm-ivory text-primary-text border-border-subtle'
@@ -342,13 +659,24 @@ export const AdminWelfareScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => updateWelfareStatus('paused', pausedText, resumption, activeText)}
-              className={`py-2.5 px-3 rounded-control text-sm font-semibold border transition-colors ${
+              className={`py-2.5 px-2.5 rounded-control text-xs sm:text-sm font-semibold border transition-colors ${
                 welfare.status === 'paused'
                   ? 'bg-antique-gold-soft text-primary-text border-antique-gold'
                   : 'bg-warm-ivory text-primary-text border-border-subtle'
               }`}
             >
               {adminT.pausedBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => updateWelfareStatus('hidden', pausedText, resumption, activeText)}
+              className={`py-2.5 px-2.5 rounded-control text-xs sm:text-sm font-semibold border transition-colors ${
+                welfare.status === 'hidden'
+                  ? 'bg-gray-700 text-white border-gray-700'
+                  : 'bg-warm-ivory text-primary-text border-border-subtle'
+              }`}
+            >
+              {adminT.welfareHiddenBtn}
             </button>
           </div>
 
@@ -528,12 +856,123 @@ export const AdminWelfareScreen: React.FC = () => {
                         {req.senderName} • {req.contact}
                       </h3>
                       <p className="text-xs text-secondary-text mt-0.5">{req.message}</p>
+                      {req.contact && /\d{6,}/.test(req.contact) && (
+                        <a
+                          href={`https://wa.me/${req.contact.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-deep-emerald hover:underline"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>{adminT.replyWhatsappBtn}</span>
+                        </a>
+                      )}
                     </div>
                     <span className="text-xs text-muted-text shrink-0">{req.date}</span>
                   </div>
                 ))}
               </div>
             )}
+          </section>
+
+          {/* Welfare Funds & Transparency Ledger Admin */}
+          <section className="bg-white-surface border border-border-subtle rounded-card p-6 flex flex-col gap-4 shadow-card">
+            <h2
+              className={`text-base font-bold text-deep-emerald flex items-center gap-2 ${
+                adminIsRtl ? 'font-urdu-heading leading-relaxed' : ''
+              }`}
+            >
+              <Coins className="w-4 h-4 shrink-0" />
+              <span>{adminT.welfareFundsHeadingAdmin}</span>
+            </h2>
+            <form onSubmit={handleAddFund} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select
+                value={fundType}
+                onChange={(e) => setFundType(e.target.value as 'received' | 'utilized')}
+                className="rounded-control border border-border-subtle px-3 py-2 text-xs bg-warm-ivory"
+              >
+                <option value="received">{adminT.fundReceivedOption}</option>
+                <option value="utilized">{adminT.fundUtilizedOption}</option>
+              </select>
+              <input
+                type="number"
+                min={1}
+                step="0.01"
+                required
+                value={fundAmount}
+                onChange={(e) => setFundAmount(e.target.value)}
+                placeholder={adminT.fundAmountLabel}
+                className="rounded-control border border-border-subtle px-3 py-2 text-xs"
+              />
+              <input
+                type="date"
+                required
+                value={fundDate}
+                onChange={(e) => setFundDate(e.target.value)}
+                className="rounded-control border border-border-subtle px-3 py-2 text-xs"
+              />
+              <select
+                value={fundStatus}
+                onChange={(e) => setFundStatus(e.target.value as 'draft' | 'published')}
+                className="rounded-control border border-border-subtle px-3 py-2 text-xs bg-warm-ivory"
+              >
+                <option value="published">{adminT.publishedBadge}</option>
+                <option value="draft">{adminT.draftUnpublishedBadge}</option>
+              </select>
+              <input
+                required
+                value={fundNote}
+                onChange={(e) => setFundNote(e.target.value)}
+                placeholder={adminT.fundNoteLabel}
+                className="sm:col-span-2 rounded-control border border-border-subtle px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="sm:col-span-2 py-2.5 rounded-control bg-deep-emerald text-white text-xs font-semibold hover:bg-deep-emerald/90"
+              >
+                {adminT.addFundEntryBtn}
+              </button>
+            </form>
+
+            <div className="divide-y divide-border-subtle">
+              {welfareFunds.map((f) => (
+                <div key={f.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong className="text-primary-text">
+                      {f.entryType === 'received'
+                        ? adminT.fundReceivedOption
+                        : adminT.fundUtilizedOption}{' '}
+                      • ₹{f.amount.toLocaleString('en-IN')}
+                    </strong>
+                    <p className="text-secondary-text">
+                      {f.note} • {f.entryDate} •{' '}
+                      <span className="uppercase font-semibold">{f.status}</span>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleWelfareFundPublish(f.id)}
+                      className="p-1.5 rounded bg-soft-green text-deep-emerald"
+                      title={f.status === 'published' ? adminT.unpublishBookBtn : adminT.publishBookBtn}
+                    >
+                      {f.status === 'published' ? (
+                        <EyeOff className="w-3.5 h-3.5" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteWelfareFundEntry(f.id)}
+                      className="p-1.5 rounded text-error-red hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
         </div>
       </div>

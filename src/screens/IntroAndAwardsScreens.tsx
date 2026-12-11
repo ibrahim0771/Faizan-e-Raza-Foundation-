@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Award, X, ZoomIn } from 'lucide-react';
+import { Award, FileCheck2, Printer, Share2, X, ZoomIn } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PublicShell } from '../components/Shell';
+import { openPrintableCertificate } from '../lib/referenceFeaturesService';
 import { AwardItem } from '../types/app';
 
 export const FoundationIntroScreen: React.FC = () => {
@@ -83,11 +84,155 @@ export const FoundationIntroScreen: React.FC = () => {
 };
 
 export const AwardsGalleryScreen: React.FC = () => {
-  const { awards, t } = useApp();
+  const {
+    awards,
+    quizCertificates,
+    bookQuizSessions,
+    branding,
+    shareOnWhatsApp,
+    t,
+  } = useApp();
   const [viewerAward, setViewerAward] = useState<AwardItem | null>(null);
+  const [activeTab, setActiveTab] = useState<'achievements' | 'certificates'>('achievements');
+
+  const publishedCerts = quizCertificates.filter((c) => c.status === 'published');
+  const visibleSessions = bookQuizSessions.filter(
+    (s) => s.certificatesPublished && publishedCerts.some((c) => c.sessionId === s.id)
+  );
+  const manualCerts = publishedCerts.filter((c) => !c.sessionId);
+  const [selectedSessionId, setSelectedSessionId] = useState<string>(
+    () => visibleSessions[0]?.id || (manualCerts.length > 0 ? '__manual__' : 'all')
+  );
+
+  const displayedCerts =
+    selectedSessionId === 'all'
+      ? publishedCerts
+      : selectedSessionId === '__manual__'
+      ? manualCerts
+      : publishedCerts.filter((c) => c.sessionId === selectedSessionId);
 
   return (
     <PublicShell activeTab="more" title={t.awardsCertificates} subtitle={t.appShortName} showBack>
+      <div className="flex flex-col gap-5">
+        {/* Tabs: Achievements | Printable Quiz Certificates */}
+        <div
+          role="tablist"
+          className="grid grid-cols-2 gap-2 max-w-md p-1.5 rounded-card bg-white-surface border border-border-subtle shadow-card"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'achievements'}
+            onClick={() => setActiveTab('achievements')}
+            className={`py-2 px-3 rounded-control text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+              activeTab === 'achievements'
+                ? 'bg-deep-emerald text-white'
+                : 'text-secondary-text hover:bg-soft-green'
+            }`}
+          >
+            <Award className="w-4 h-4 shrink-0" />
+            <span>{t.achievementsTab}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'certificates'}
+            onClick={() => setActiveTab('certificates')}
+            className={`py-2 px-3 rounded-control text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+              activeTab === 'certificates'
+                ? 'bg-deep-emerald text-white'
+                : 'text-secondary-text hover:bg-soft-green'
+            }`}
+          >
+            <FileCheck2 className="w-4 h-4 shrink-0" />
+            <span>{t.certificatesTab}</span>
+          </button>
+        </div>
+
+        {activeTab === 'certificates' ? (
+          <div className="space-y-4">
+            <div className="bg-white-surface border border-border-subtle rounded-card p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+              <label className="text-xs font-semibold text-deep-emerald">
+                {t.chooseSessionLabel}:
+              </label>
+              <select
+                value={selectedSessionId}
+                onChange={(e) => setSelectedSessionId(e.target.value)}
+                className="rounded-control border border-border-subtle bg-warm-ivory px-3 py-2 text-xs sm:text-sm font-semibold text-primary-text"
+              >
+                <option value="all">{t.certificatesTab}</option>
+                {visibleSessions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.bookTitle}
+                    {s.sessionTitle ? ` · ${s.sessionTitle}` : ''}
+                  </option>
+                ))}
+                {manualCerts.length > 0 && (
+                  <option value="__manual__">{t.otherCertificatesLabel}</option>
+                )}
+              </select>
+            </div>
+
+            {displayedCerts.length === 0 ? (
+              <div className="bg-white-surface border border-border-subtle rounded-card p-10 text-center text-sm text-muted-text">
+                No published quiz certificates available yet.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {displayedCerts.map((cert) => (
+                  <article
+                    key={cert.id}
+                    className="bg-white-surface border border-antique-gold/70 rounded-card p-5 shadow-card flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-antique-gold-soft border border-antique-gold/50 text-[#90733B] text-[11px] font-bold">
+                        RANK {cert.rank}
+                      </span>
+                      <h3 className="text-base font-bold text-primary-text">
+                        {cert.participantName}
+                      </h3>
+                      {cert.participantNameUr && (
+                        <p className="font-urdu text-sm text-deep-emerald" dir="rtl" lang="ur">
+                          {cert.participantNameUr}
+                        </p>
+                      )}
+                      <p className="text-xs font-semibold text-secondary-text">{cert.bookName}</p>
+                      <p className="text-xs text-muted-text tabular-nums">
+                        {t.quizScore}: {cert.score} / {cert.totalQuestions} • {cert.certificateDate}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-border-subtle">
+                      <button
+                        type="button"
+                        onClick={() => openPrintableCertificate(cert, branding.foundationName)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-control bg-deep-emerald text-white text-xs font-semibold hover:bg-deep-emerald/90"
+                      >
+                        <Printer className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t.viewDownloadCertBtn}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          shareOnWhatsApp(
+                            `Quiz Certificate • ${cert.participantName}`,
+                            `${cert.bookName} • Rank ${cert.rank} • Score ${cert.score}/${cert.totalQuestions} (${cert.certificateDate})`,
+                            'certificate',
+                            cert.id
+                          )
+                        }
+                        className="p-2 rounded-control bg-soft-green text-deep-emerald border border-border-subtle hover:bg-sage-green/25"
+                        title={t.shareWhatsappBtn}
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {awards.length === 0 ? (
           <div className="col-span-full bg-white-surface border border-border-subtle rounded-card p-10 text-center text-sm text-muted-text">
@@ -155,6 +300,8 @@ export const AwardsGalleryScreen: React.FC = () => {
               </div>
             </article>
           ))
+        )}
+      </div>
         )}
       </div>
 

@@ -4,14 +4,20 @@ import {
   AudioItem,
   AwardItem,
   BookItem,
+  BookQuizSession,
   BrandingData,
+  DailyWazifaItem,
   FoundationIntroData,
   InquiryItem,
   LeadershipMember,
+  MonthlyIsaleSawabDua,
   PoetryItem,
+  PublishedQAItem,
+  QuizCertificate,
   QuizParticipant,
   QuizSession,
   UserProfileData,
+  WelfareFundEntry,
   WelfareState,
 } from '../types/app';
 import {
@@ -39,15 +45,32 @@ export const INITIAL_QUIZ: QuizSession = {
   question:
     "According to today's lesson, what is the primary condition for knowledge to become a source of spiritual benefit?",
   questionUr: 'آج کے سبق کے مطابق علم کے نفع بخش ہونے کی بنیادی شرط کیا ہے؟',
+  questionHi: 'आज के पाठ के अनुसार, ज्ञान के लाभकारी होने की मुख्य शर्त क्या है?',
   options: [
-    { key: 'A', text: 'Memorizing texts without reflection', textUr: 'بغیر غور کے حفظ' },
+    {
+      key: 'A',
+      text: 'Memorizing texts without reflection',
+      textUr: 'بغیر غور کے حفظ',
+      textHi: 'बिना चिंतन के केवल कंठस्थ करना',
+    },
     {
       key: 'B',
       text: 'Sincerity of intention (Ikhlas) & practice',
       textUr: 'اخلاصِ نیت اور عمل',
+      textHi: 'नियत की सच्चाई (इख्लास) और अमल',
     },
-    { key: 'C', text: 'Debating in public gatherings', textUr: 'محفلوں میں بحث' },
-    { key: 'D', text: 'Collecting rare manuscripts only', textUr: 'صرف کتابیں جمع کرنا' },
+    {
+      key: 'C',
+      text: 'Debating in public gatherings',
+      textUr: 'محفلوں میں بحث',
+      textHi: 'सार्वजनिक सभाओं में बहस करना',
+    },
+    {
+      key: 'D',
+      text: 'Collecting rare manuscripts only',
+      textUr: 'صرف کتابیں جمع کرنا',
+      textHi: 'केवल दुर्लभ पुस्तकें एकत्र करना',
+    },
   ],
   correctAnswer: 'B',
   explanation:
@@ -58,6 +81,8 @@ export const INITIAL_QUIZ: QuizSession = {
   nextSchedule: 'Tomorrow, 8:00 PM IST',
   studyGroupLink: 'https://faizaneraza.org/study-group-15',
   publishedAt: '2026-11-28',
+  isActive: true,
+  bookSessionId: 'bs-1',
 };
 
 export const INITIAL_PARTICIPANTS: QuizParticipant[] = [
@@ -418,35 +443,50 @@ export const INITIAL_BOOKS: BookItem[] = [
     title: 'Bahar-e-Shariat (Vol. 1)',
     author: 'Sadrush Shariah Mufti Amjad Ali Azami',
     category: 'Daily Quiz Curriculum',
+    language: 'ur',
     pagesCount: '412 pp',
+    totalPages: 5,
     currentStudyPages: 'pp. 114–128',
     description:
       'A foundational encyclopedic work of Hanafi Fiqh and Islamic creed written in clear, accessible Urdu. Volume 1 covers foundational beliefs, purification, and the etiquette of sacred knowledge.',
     coverUrl: createBookCover('Bahar-e-Shariat', 'Volume 1 • Hanafi Fiqh', 'emerald'),
-    pdfUrl: 'https://faizaneraza.org/books/bahar-e-shariat-vol1.pdf',
+    pdfUrl: '/sample-book.pdf',
+    isPublished: true,
+    isFeatured: true,
+    createdAt: '2026-11-28T09:00:00Z',
   },
   {
     id: 'bk-2',
     title: 'Seerat-e-Mustafa ﷺ',
     author: 'Allama Abdul Mustafa Azami',
     category: 'Seerah & Fiqh',
+    language: 'ur',
     pagesCount: '560 pp',
+    totalPages: 5,
     currentStudyPages: 'pp. 210–224',
     description:
       'A classic, deeply moving biography of the Noble Prophet ﷺ detailing his blessed life, character, patience, and lessons for the Ummah.',
     coverUrl: createBookCover('Seerat-e-Mustafa', 'Blessed Biography', 'sage'),
-    pdfUrl: 'https://faizaneraza.org/books/seerat-e-mustafa.pdf',
+    pdfUrl: '/sample-book.pdf',
+    isPublished: true,
+    isFeatured: true,
+    createdAt: '2026-11-25T09:00:00Z',
   },
   {
     id: 'bk-3',
     title: 'Adab-ud-Deen wal-Dunya',
     author: 'Classical Ethics Reference',
     category: 'Seerah & Fiqh',
+    language: 'ar',
     pagesCount: '218 pp',
+    totalPages: 5,
     description:
       'Timeless guidance on Islamic ethics, scholarly discipline, gratitude, and balanced conduct in both religious and worldly affairs.',
     coverUrl: createBookCover('Adab-ud-Deen', 'Ethics & Conduct', 'gold'),
-    pdfUrl: 'https://faizaneraza.org/books/adab-ud-deen.pdf',
+    pdfUrl: '/sample-book.pdf',
+    isPublished: true,
+    isFeatured: false,
+    createdAt: '2026-11-20T09:00:00Z',
   },
 ];
 
@@ -527,3 +567,110 @@ export const INITIAL_USER_PROFILE: UserProfileData = {
   city: 'Lucknow',
   dailyReminder: true,
 };
+
+export const INITIAL_WAZIFA_INTRO =
+  'Daily Wazifa nurtures consistent remembrance of Allah and blessings upon the Noble Prophet ﷺ. Complete each blessed recitation attentively with sincerity and tap Complete once finished.';
+
+export const INITIAL_DAILY_WAZIFAS: DailyWazifaItem[] = [
+  {
+    id: 'waz-1',
+    wazifaDate: '2026-12-11',
+    title: 'Daily Wazifa — Friday Blessings',
+    duroodText: 'اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَّعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ وَّبَارِكْ وَسَلِّمْ (11 مرتبہ)',
+    astaghfirullahText: 'أَسْتَغْفِرُ اللّٰهَ رَبِّيْ مِنْ كُلِّ ذَنْبٍ وَّأَتُوْبُ إِلَيْهِ (11 مرتبہ)',
+    ayatulKursiText:
+      'اَللّٰهُ لَآ اِلٰهَ اِلَّا هُوَ الْحَيُّ الْقَيُّوْمُ لَا تَأْخُذُهٗ سِنَةٌ وَّلَا نَوْمٌ ط (1 مرتبہ)',
+    subhanAllahiText: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ سُبْحَانَ اللّٰهِ الْعَظِيْمِ (3 مرتبہ)',
+    status: 'published',
+    publishedAt: '2026-12-11T05:00:00Z',
+  },
+];
+
+export const INITIAL_MONTHLY_DUA: MonthlyIsaleSawabDua = {
+  id: 'dua-1',
+  monthDate: '2026-12-01',
+  title: 'Mahana Isal-e-Sawab Dua',
+  duaText:
+    'اَللّٰهُمَّ أَوْصِلْ ثَوَابَ مَا قَرَأْنَاهُ إِلٰى رُوْحِ سَيِّدِنَا مُحَمَّدٍ ﷺ وَإِلٰى أَرْوَاحِ آبَائِنَا وَأُمَّهَاتِنَا وَمَشَائِخِنَا وَجَمِيْعِ الْمُؤْمِنِيْنَ وَالْمُؤْمِنَاتِ۔ آمین یَا رَبَّ الْعَالَمِیْن۔',
+  status: 'published',
+  ameenCount: 284,
+};
+
+export const INITIAL_BOOK_QUIZ_SESSIONS: BookQuizSession[] = [
+  {
+    id: 'bs-1',
+    bookTitle: 'Bahar-e-Shariat, Vol. 1',
+    sessionTitle: 'Silsila 14 Study Circle',
+    status: 'active',
+    certificatesPublished: false,
+    startedAt: '2026-11-01T08:00:00Z',
+  },
+  {
+    id: 'bs-0',
+    bookTitle: 'Seerat-e-Mustafa ﷺ',
+    sessionTitle: 'Rabi-ul-Awwal Reading Session',
+    status: 'ended',
+    certificatesPublished: true,
+    startedAt: '2026-09-15T08:00:00Z',
+    endedAt: '2026-10-25T20:00:00Z',
+  },
+];
+
+export const INITIAL_QUIZ_CERTIFICATES: QuizCertificate[] = [
+  {
+    id: 'cert-1',
+    sessionId: 'bs-0',
+    participantName: 'Hafiz Salman Qadri',
+    participantNameUr: 'حافظ سلمان قادری',
+    bookName: 'Seerat-e-Mustafa ﷺ',
+    rank: '1st',
+    score: 28,
+    totalQuestions: 30,
+    certificateDate: '2026-10-25',
+    status: 'published',
+  },
+  {
+    id: 'cert-2',
+    sessionId: 'bs-0',
+    participantName: 'Ayesha Siddiqui',
+    participantNameUr: 'عائشہ صدیقی',
+    bookName: 'Seerat-e-Mustafa ﷺ',
+    rank: '2nd',
+    score: 27,
+    totalQuestions: 30,
+    certificateDate: '2026-10-25',
+    status: 'published',
+  },
+];
+
+export const INITIAL_WELFARE_FUNDS: WelfareFundEntry[] = [
+  {
+    id: 'wf-1',
+    entryType: 'received',
+    amount: 45000,
+    entryDate: '2026-11-18',
+    note: 'Monthly community Sadaqah & winter relief contributions',
+    status: 'published',
+  },
+  {
+    id: 'wf-2',
+    entryType: 'utilized',
+    amount: 28500,
+    entryDate: '2026-11-24',
+    note: 'Winter ration kits & warm blankets for 38 families',
+    status: 'published',
+  },
+];
+
+export const INITIAL_PUBLISHED_QA: PublishedQAItem[] = [
+  {
+    id: 'qa-1',
+    senderName: 'Imran Siddiqui',
+    contact: 'Lucknow',
+    question: 'What is the ruling regarding Zakat on family gold ornaments kept for occasional wear?',
+    answer:
+      'In the Hanafi school, if gold ornaments meet or exceed the Nisab threshold (7.5 tola / 87.48 grams of gold) and a full lunar year passes over them, Zakat at 2.5% becomes obligatory even if worn occasionally.',
+    status: 'published',
+    createdAt: '2026-11-27T11:30:00Z',
+  },
+];

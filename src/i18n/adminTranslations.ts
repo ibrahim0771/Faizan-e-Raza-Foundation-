@@ -6,10 +6,12 @@ export interface AdminTranslationDict {
   navDashboard: string;
   navLeaderboard: string;
   navQuizMgmt: string;
+  navWazifa: string;
   navParticipants: string;
   navArchive: string;
   navAwards: string;
   navWelfare: string;
+  navBooks: string;
   navMedia: string;
   navLeadership: string;
   navBranding: string;
@@ -330,6 +332,88 @@ export interface AdminTranslationDict {
   toastBookDeleted: string;
   toastIntroUpdated: string;
   toastInquiryDeleted: string;
+
+  // Digital Book Management
+  booksMgmtTitle: string;
+  booksMgmtSub: string;
+  uploadNewBook: string;
+  editBookDetails: string;
+  uploadPdfFile: string;
+  replacePdfFile: string;
+  uploadCoverImage: string;
+  replaceCoverImage: string;
+  bookLanguageLabel: string;
+  bookCategoryLabel: string;
+  bookAuthorLabel: string;
+  bookPagesLabel: string;
+  bookStudyPagesLabel: string;
+  publishStatusLabel: string;
+  publishedBadge: string;
+  draftUnpublishedBadge: string;
+  featuredBookLabel: string;
+  featuredBadge: string;
+  previewBeforePublishBtn: string;
+  publishBookBtn: string;
+  unpublishBookBtn: string;
+  uploadingProgressLabel: string;
+  uploadSuccessMsg: string;
+  uploadErrorMsg: string;
+  pdfSelectedLabel: string;
+  noCoverUploaded: string;
+  booksCatalogCount: string;
+  deleteBookTitle: string;
+  deleteBookMsg: string;
+  searchBooksAdminPlaceholder: string;
+  filterAllLanguages: string;
+  filterAllStatus: string;
+  filterPublishedOnly: string;
+  filterDraftsOnly: string;
+  noBooksAdminMsg: string;
+
+  // Wazifa, Sessions, Certificates, Funds & Q&A Parity
+  wazifaMgmtTitle: string;
+  wazifaMgmtSub: string;
+  wazifaDateLabel: string;
+  wazifaTitleLabel: string;
+  wazifaIntroLabel: string;
+  saveWazifaBtn: string;
+  saveWazifaIntroBtn: string;
+  monthlyDuaHeading: string;
+  monthlyDuaMonthLabel: string;
+  saveMonthlyDuaBtn: string;
+  wazifaReportsHeading: string;
+  showMonthlyTotalsBtn: string;
+  showDailyTotalsBtn: string;
+  bookSessionsHeading: string;
+  startBookSessionBtn: string;
+  endSessionTop10Btn: string;
+  importTop10CertsBtn: string;
+  publishSessionCertsBtn: string;
+  unpublishSessionCertsBtn: string;
+  quizParticipationToggleLabel: string;
+  questionHiLabel: string;
+  certificatesSectionHeading: string;
+  certNameEnLabel: string;
+  certNameUrLabel: string;
+  certBookLabel: string;
+  certRankLabel: string;
+  certScoreLabel: string;
+  certTotalLabel: string;
+  certDateLabel: string;
+  previewPrintCertBtn: string;
+  saveCertBtn: string;
+  welfareHiddenBtn: string;
+  welfareFundsHeadingAdmin: string;
+  fundReceivedOption: string;
+  fundUtilizedOption: string;
+  fundAmountLabel: string;
+  fundNoteLabel: string;
+  addFundEntryBtn: string;
+  qaReplyPlaceholder: string;
+  attachAudioAnswerLabel: string;
+  publishQaAnswerBtn: string;
+  keepPendingBtn: string;
+  replyWhatsappBtn: string;
 }
 
 export const ADMIN_TRANSLATIONS: Record<AdminLanguageCode, AdminTranslationDict> = {
@@ -339,10 +423,12 @@ export const ADMIN_TRANSLATIONS: Record<AdminLanguageCode, AdminTranslationDict>
     navDashboard: 'Dashboard',
     navLeaderboard: 'Quiz Leaderboard',
     navQuizMgmt: 'Quiz Management',
+    navWazifa: 'Daily Wazifa & Dua',
     navParticipants: 'Participants & Results',
     navArchive: 'Quiz Archive',
     navAwards: 'Awards & Certificates',
     navWelfare: 'Welfare Management',
+    navBooks: 'Manage Books',
     navMedia: 'Media & Content',
     navLeadership: 'Leadership',
     navBranding: 'Branding',
@@ -655,6 +741,86 @@ export const ADMIN_TRANSLATIONS: Record<AdminLanguageCode, AdminTranslationDict>
     toastBookDeleted: 'Book removed.',
     toastIntroUpdated: 'Foundation introduction updated.',
     toastInquiryDeleted: 'Inquiry deleted.',
+
+    booksMgmtTitle: 'Manage Digital Books',
+    booksMgmtSub: 'Upload PDF books, manage covers, preview reader output, and control publishing status',
+    uploadNewBook: 'Upload New Book',
+    editBookDetails: 'Edit Book Details',
+    uploadPdfFile: 'Upload PDF Document (Resumable)',
+    replacePdfFile: 'Replace PDF File',
+    uploadCoverImage: 'Upload Cover Image',
+    replaceCoverImage: 'Replace Cover Image',
+    bookLanguageLabel: 'Book Language',
+    bookCategoryLabel: 'Book Category',
+    bookAuthorLabel: 'Author / Compiler',
+    bookPagesLabel: 'Total Pages / Length',
+    bookStudyPagesLabel: 'Current Study Pages (optional)',
+    publishStatusLabel: 'Visibility Status',
+    publishedBadge: 'Published',
+    draftUnpublishedBadge: 'Unpublished Draft',
+    featuredBookLabel: 'Mark as Featured Book',
+    featuredBadge: 'Featured',
+    previewBeforePublishBtn: 'Preview PDF Before Publishing',
+    publishBookBtn: 'Publish',
+    unpublishBookBtn: 'Unpublish',
+    uploadingProgressLabel: 'Uploading book assets...',
+    uploadSuccessMsg: 'Book assets uploaded and saved successfully.',
+    uploadErrorMsg: 'Failed to upload book assets. Please verify file format and admin session.',
+    pdfSelectedLabel: 'Selected PDF:',
+    noCoverUploaded: 'No custom cover uploaded',
+    booksCatalogCount: 'books in library',
+    deleteBookTitle: 'Delete Book Permanently',
+    deleteBookMsg: 'Remove this book, its PDF document, and cover image from the digital library?',
+    searchBooksAdminPlaceholder: 'Search books by title or author...',
+    filterAllLanguages: 'All Languages',
+    filterAllStatus: 'All Statuses',
+    filterPublishedOnly: 'Published Only',
+    filterDraftsOnly: 'Unpublished Drafts',
+    noBooksAdminMsg: 'No digital books match your filters.',
+
+    wazifaMgmtTitle: 'Daily Wazifa & Monthly Dua',
+    wazifaMgmtSub: 'Publish daily Awrad, Wazifa introduction, Mahana Isal-e-Sawab Dua, and inspect completion reports',
+    wazifaDateLabel: 'Wazifa Date',
+    wazifaTitleLabel: 'Wazifa Title',
+    wazifaIntroLabel: 'Wazifa Introduction (Mukhtasar Taaruf)',
+    saveWazifaBtn: 'Save Daily Wazifa',
+    saveWazifaIntroBtn: 'Save Introduction',
+    monthlyDuaHeading: 'Mahana Isal-e-Sawab Dua',
+    monthlyDuaMonthLabel: 'Month',
+    saveMonthlyDuaBtn: 'Save Monthly Dua',
+    wazifaReportsHeading: 'Wazifa Recitation Reports',
+    showMonthlyTotalsBtn: 'Show Monthly Totals',
+    showDailyTotalsBtn: 'Show Selected Day',
+    bookSessionsHeading: 'Book-Wise Quiz Sessions',
+    startBookSessionBtn: 'Start New Book Session',
+    endSessionTop10Btn: 'End Session & Calculate Top 10',
+    importTop10CertsBtn: 'Generate Top 10 Draft Certificates',
+    publishSessionCertsBtn: 'Publish Certificates to Visitors',
+    unpublishSessionCertsBtn: 'Hide Session Certificates',
+    quizParticipationToggleLabel: 'Quiz Participation Status',
+    questionHiLabel: 'Question (Hindi)',
+    certificatesSectionHeading: 'Printable Quiz Certificates',
+    certNameEnLabel: 'Participant Name (English)',
+    certNameUrLabel: 'Participant Name (Urdu)',
+    certBookLabel: 'Book Name',
+    certRankLabel: 'Rank (e.g. 1st)',
+    certScoreLabel: 'Correct Score',
+    certTotalLabel: 'Total Questions',
+    certDateLabel: 'Certificate Date',
+    previewPrintCertBtn: 'Preview / Print Certificate',
+    saveCertBtn: 'Save Certificate',
+    welfareHiddenBtn: 'Hidden',
+    welfareFundsHeadingAdmin: 'Welfare Funds & Transparency Ledger',
+    fundReceivedOption: 'Funds Received',
+    fundUtilizedOption: 'Funds Utilized',
+    fundAmountLabel: 'Amount (INR)',
+    fundNoteLabel: 'Description / Note',
+    addFundEntryBtn: 'Save Fund Entry',
+    qaReplyPlaceholder: 'Write scholarly answer here...',
+    attachAudioAnswerLabel: 'Optional Audio Answer (MP3/M4A)',
+    publishQaAnswerBtn: 'Save & Publish Answer',
+    keepPendingBtn: 'Keep Pending',
+    replyWhatsappBtn: 'Reply on WhatsApp',
   },
   ur: {
     adminPortal: 'ایڈمن پورٹل',
@@ -662,10 +828,12 @@ export const ADMIN_TRANSLATIONS: Record<AdminLanguageCode, AdminTranslationDict>
     navDashboard: 'ڈیش بورڈ',
     navLeaderboard: 'کوئز لیڈر بورڈ',
     navQuizMgmt: 'کوئز مینجمنٹ',
+    navWazifa: 'روزانہ وظیفہ و دعا',
     navParticipants: 'شرکاء اور نتائج',
     navArchive: 'کوئز آرکائیو',
     navAwards: 'انعامات و اسناد',
     navWelfare: 'فلاحی انتظامات',
+    navBooks: 'کتب مینجمنٹ',
     navMedia: 'میڈیا اور مواد',
     navLeadership: 'قیادت و مشن',
     navBranding: 'برانڈنگ',
@@ -978,5 +1146,85 @@ export const ADMIN_TRANSLATIONS: Record<AdminLanguageCode, AdminTranslationDict>
     toastBookDeleted: 'کتاب ہٹا دی گئی۔',
     toastIntroUpdated: 'فاؤنڈیشن کا تعارف اپ ڈیٹ ہو گیا۔',
     toastInquiryDeleted: 'پیغام حذف کر دیا گیا۔',
+
+    booksMgmtTitle: 'ڈیجیٹل کتب مینجمنٹ',
+    booksMgmtSub: 'PDF کتب اپ لوڈ کریں، سرورق منظم کریں، شائع کرنے سے پہلے پیش نظارہ کریں اور اشاعت کنٹرول کریں',
+    uploadNewBook: 'نئی کتاب اپ لوڈ کریں',
+    editBookDetails: 'کتاب کی تفصیلات میں ترمیم',
+    uploadPdfFile: 'PDF کتاب اپ لوڈ کریں (Resumable)',
+    replacePdfFile: 'PDF فائل تبدیل کریں',
+    uploadCoverImage: 'سرورق (Cover) اپ لوڈ کریں',
+    replaceCoverImage: 'سرورق تبدیل کریں',
+    bookLanguageLabel: 'کتاب کی زبان',
+    bookCategoryLabel: 'کتاب کا زمرہ',
+    bookAuthorLabel: 'مصنف / مرتب',
+    bookPagesLabel: 'کل صفحات',
+    bookStudyPagesLabel: 'موجودہ مطالعہ صفحات (اختیاری)',
+    publishStatusLabel: 'اشاعت کی کیفیت',
+    publishedBadge: 'شائع شدہ',
+    draftUnpublishedBadge: 'غیر شائع شدہ مسودہ',
+    featuredBookLabel: 'منتخب کتاب (Featured) کے طور پر نشان زد کریں',
+    featuredBadge: 'منتخب',
+    previewBeforePublishBtn: 'شائع کرنے سے پہلے PDF پیش نظارہ کریں',
+    publishBookBtn: 'شائع کریں',
+    unpublishBookBtn: 'غیر شائع کریں',
+    uploadingProgressLabel: 'کتاب کی فائلیں اپ لوڈ ہو رہی ہیں...',
+    uploadSuccessMsg: 'کتاب اور اس کی فائلیں کامیابی سے محفوظ ہو گئیں۔',
+    uploadErrorMsg: 'اپ لوڈ ناکام رہا۔ براہ کرم فائل کی قسم اور ایڈمن سیشن چیک کریں۔',
+    pdfSelectedLabel: 'منتخب شدہ PDF:',
+    noCoverUploaded: 'کوئی کسٹم سرورق اپ لوڈ نہیں',
+    booksCatalogCount: 'کتب لائبریری میں موجود ہیں',
+    deleteBookTitle: 'کتاب مستقل حذف کریں',
+    deleteBookMsg: 'کیا آپ واقعی اس کتاب، اس کی PDF فائل اور سرورق کو مستقل طور پر حذف کرنا چاہتے ہیں؟',
+    searchBooksAdminPlaceholder: 'عنوان یا مصنف سے کتاب تلاش کریں...',
+    filterAllLanguages: 'تمام زبانیں',
+    filterAllStatus: 'تمام کیفیات',
+    filterPublishedOnly: 'صرف شائع شدہ',
+    filterDraftsOnly: 'غیر شائع شدہ مسودے',
+    noBooksAdminMsg: 'آپ کے فلٹر کے مطابق کوئی کتاب نہیں ملی۔',
+
+    wazifaMgmtTitle: 'روزانہ وظیفہ اور ماہانہ دعا',
+    wazifaMgmtSub: 'روزانہ اوراد، مختصر تعارف، ماہانہ ایصالِ ثواب دعا شائع کریں اور رپورٹس دیکھیں',
+    wazifaDateLabel: 'وظیفہ کی تاریخ',
+    wazifaTitleLabel: 'وظیفہ کا عنوان',
+    wazifaIntroLabel: 'مختصر تعارف (وظیفہ کی وضاحت)',
+    saveWazifaBtn: 'روزانہ وظیفہ محفوظ کریں',
+    saveWazifaIntroBtn: 'تعارف محفوظ کریں',
+    monthlyDuaHeading: 'ماہانہ ایصالِ ثواب دعا',
+    monthlyDuaMonthLabel: 'مہینہ',
+    saveMonthlyDuaBtn: 'ماہانہ دعا محفوظ کریں',
+    wazifaReportsHeading: 'وظیفہ تکمیل رپورٹس',
+    showMonthlyTotalsBtn: 'ماہانہ مجموعہ دیکھیں',
+    showDailyTotalsBtn: 'منتخب دن کی رپورٹ',
+    bookSessionsHeading: 'کتاب وار کوئز سیشنز',
+    startBookSessionBtn: 'نیا کتاب سیشن شروع کریں',
+    endSessionTop10Btn: 'سیشن ختم کریں اور ٹاپ 10 نکالیں',
+    importTop10CertsBtn: 'ٹاپ 10 مسودہ سرٹیفکیٹس بنائیں',
+    publishSessionCertsBtn: 'سرٹیفکیٹس شائع کریں',
+    unpublishSessionCertsBtn: 'سرٹیفکیٹس پوشیدہ کریں',
+    quizParticipationToggleLabel: 'کوئز شرکت کی کیفیت',
+    questionHiLabel: 'سوال (ہندی)',
+    certificatesSectionHeading: 'پرنٹ ایبل کوئز سرٹیفکیٹس',
+    certNameEnLabel: 'شرکت کنندہ کا نام (انگریزی)',
+    certNameUrLabel: 'شرکت کنندہ کا نام (اردو)',
+    certBookLabel: 'کتاب کا نام',
+    certRankLabel: 'درجہ / پوزیشن',
+    certScoreLabel: 'درست اسکور',
+    certTotalLabel: 'کل سوالات',
+    certDateLabel: 'تاریخِ سرٹیفکیٹ',
+    previewPrintCertBtn: 'پیش نظارہ / پرنٹ سرٹیفکیٹ',
+    saveCertBtn: 'سرٹیفکیٹ محفوظ کریں',
+    welfareHiddenBtn: 'پوشیدہ',
+    welfareFundsHeadingAdmin: 'فلاحی فنڈز اور شفافیت لیجر',
+    fundReceivedOption: 'موصولہ فنڈ',
+    fundUtilizedOption: 'استعمال شدہ فنڈ',
+    fundAmountLabel: 'رقم (روپے)',
+    fundNoteLabel: 'تفصیل / نوٹ',
+    addFundEntryBtn: 'فنڈ اندراج محفوظ کریں',
+    qaReplyPlaceholder: 'یہاں علمی و شرعی جواب تحریر کریں...',
+    attachAudioAnswerLabel: 'اختیاری آڈیو جواب منسلک کریں',
+    publishQaAnswerBtn: 'جواب محفوظ و شائع کریں',
+    keepPendingBtn: 'زیرِ غور رکھیں',
+    replyWhatsappBtn: 'واٹس ایپ پر جواب دیں',
   },
 };

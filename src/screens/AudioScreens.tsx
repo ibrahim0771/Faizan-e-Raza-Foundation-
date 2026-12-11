@@ -29,6 +29,8 @@ export const AudioLibraryScreen: React.FC = () => {
     isPlaying,
     currentTimeSec,
     playAudioTrack,
+    publishedQA,
+    shareOnWhatsApp,
     navigate,
     t,
   } = useApp();
@@ -154,6 +156,51 @@ export const AudioLibraryScreen: React.FC = () => {
                 </article>
               );
             })}
+          </section>
+        )}
+
+        {selectedCat === 'Q&A — Questions and Answers' && (
+          <section className="bg-white-surface border border-border-subtle rounded-card p-5 shadow-card space-y-3">
+            <h2 className="text-base font-bold text-primary-text">{t.publishedQaHeading}</h2>
+            {publishedQA.filter((q) => q.status === 'published').length === 0 ? (
+              <p className="text-sm text-muted-text">{t.noPublishedQa}</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {publishedQA
+                  .filter((q) => q.status === 'published')
+                  .map((qa) => (
+                    <article
+                      key={qa.id}
+                      className="rounded-control bg-warm-ivory border border-border-subtle p-4 space-y-2"
+                    >
+                      <p className="text-xs font-bold text-deep-emerald">Q: {qa.question}</p>
+                      {qa.answer && (
+                        <p className="text-sm text-primary-text leading-relaxed">{qa.answer}</p>
+                      )}
+                      {qa.answerAudioUrl && (
+                        <audio controls preload="none" src={qa.answerAudioUrl} className="w-full" />
+                      )}
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            shareOnWhatsApp(
+                              'Faizan-e-Raza Q&A',
+                              `Q: ${qa.question}\nA: ${qa.answer || t.audioReplyLabel}`,
+                              'qa',
+                              qa.id
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-deep-emerald hover:underline"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>{t.shareWhatsappBtn}</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+              </div>
+            )}
           </section>
         )}
       </div>
@@ -293,11 +340,13 @@ export const AudioPlayerScreen: React.FC = () => {
 };
 
 export const AskQuestionScreen: React.FC = () => {
-  const { submitInquiry, userProfile, t, navigate } = useApp();
+  const { submitInquiry, publishedQA, shareOnWhatsApp, userProfile, t, navigate } = useApp();
   const [name, setName] = useState(userProfile.name);
   const [cityOrContact, setCityOrContact] = useState(userProfile.city);
   const [question, setQuestion] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const visibleAnswers = publishedQA.filter((q) => q.status === 'published');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -391,6 +440,55 @@ export const AskQuestionScreen: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* Published Scholarly Answers (Text & Audio) */}
+        <section className="bg-white-surface border border-border-subtle rounded-card p-5 shadow-card space-y-4">
+          <h3 className="text-base font-bold text-primary-text">{t.publishedQaHeading}</h3>
+          {visibleAnswers.length === 0 ? (
+            <p className="text-sm text-muted-text">{t.noPublishedQa}</p>
+          ) : (
+            <div className="space-y-3">
+              {visibleAnswers.map((qa) => (
+                <article
+                  key={qa.id}
+                  className="rounded-control bg-warm-ivory border border-border-subtle p-4 space-y-2"
+                >
+                  <p className="text-xs font-bold text-deep-emerald">Q: {qa.question}</p>
+                  {qa.answer && (
+                    <p className="text-sm text-primary-text leading-relaxed whitespace-pre-wrap">
+                      <strong>A:</strong> {qa.answer}
+                    </p>
+                  )}
+                  {qa.answerAudioUrl && (
+                    <div className="pt-1 space-y-1">
+                      <span className="text-[11px] font-semibold text-secondary-text block">
+                        {t.audioReplyLabel}
+                      </span>
+                      <audio controls preload="none" src={qa.answerAudioUrl} className="w-full" />
+                    </div>
+                  )}
+                  <div className="pt-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        shareOnWhatsApp(
+                          'Faizan-e-Raza Q&A',
+                          `Q: ${qa.question}\nA: ${qa.answer || t.audioReplyLabel}`,
+                          'qa',
+                          qa.id
+                        )
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-deep-emerald hover:underline"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{t.shareWhatsappBtn}</span>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </PublicShell>
   );

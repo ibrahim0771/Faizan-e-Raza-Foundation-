@@ -5,42 +5,73 @@ import {
   AudioItem,
   AwardItem,
   BookItem,
+  BookQuizSession,
+  BookSessionWinner,
   BrandingData,
+  DailyWazifaItem,
   FoundationIntroData,
   InquiryItem,
   InquiryType,
   LanguageCode,
   LeaderboardEntry,
   LeadershipMember,
+  MonthlyIsaleSawabDua,
   ParticipantAwardRecord,
   ParticipantAwardType,
   ParticipantIdentity,
   ParticipantStatus,
   PoetryItem,
+  PublishedQAItem,
+  QuizCertificate,
   QuizOptionKey,
   QuizParticipant,
   QuizSession,
+  ReadingProgressRecord,
   ScreenId,
   UserProfileData,
   UserQuizSubmission,
+  WazifaPartKey,
   WelfareCampaign,
+  WelfareFundEntry,
   WelfareState,
 } from '../types/app';
+import {
+  deleteBookFromBackend,
+  fetchBooksFromBackend,
+  fetchReadingProgressForParticipant,
+  persistReadingProgress,
+  saveBookRecordToBackend,
+  uploadBookAssetResumable,
+} from '../lib/bookService';
+import {
+  calculateBookSessionTopWinners,
+  getTodayIndiaDate,
+  openWhatsAppShare,
+  parseShareHash,
+  uploadFoundationMediaFile,
+} from '../lib/referenceFeaturesService';
 import {
   INITIAL_ARTICLES,
   INITIAL_ARCHIVED_QUIZZES,
   INITIAL_AUDIOS,
   INITIAL_AWARDS,
+  INITIAL_BOOK_QUIZ_SESSIONS,
   INITIAL_BOOKS,
   INITIAL_BRANDING,
+  INITIAL_DAILY_WAZIFAS,
   INITIAL_INQUIRIES,
   INITIAL_INTRO,
   INITIAL_LEADERSHIP,
+  INITIAL_MONTHLY_DUA,
   INITIAL_PARTICIPANTS,
   INITIAL_POETRY,
+  INITIAL_PUBLISHED_QA,
   INITIAL_QUIZ,
+  INITIAL_QUIZ_CERTIFICATES,
   INITIAL_USER_PROFILE,
+  INITIAL_WAZIFA_INTRO,
   INITIAL_WELFARE,
+  INITIAL_WELFARE_FUNDS,
 } from '../data/initialData';
 import { TRANSLATIONS, TranslationDict } from '../i18n/translations';
 import {
@@ -116,10 +147,63 @@ interface AppContextValue {
   deleteAward: (id: string) => void;
 
   welfare: WelfareState;
-  updateWelfareStatus: (status: 'active' | 'paused', pausedSummary?: string, expectedResumption?: string, activeSummary?: string) => void;
+  updateWelfareStatus: (
+    status: 'active' | 'paused' | 'hidden',
+    pausedSummary?: string,
+    expectedResumption?: string,
+    activeSummary?: string
+  ) => void;
   addWelfareCampaign: (c: Omit<WelfareCampaign, 'id'>) => void;
   updateWelfareCampaign: (c: WelfareCampaign) => void;
   deleteWelfareCampaign: (id: string) => void;
+  welfareFunds: WelfareFundEntry[];
+  addWelfareFundEntry: (entry: Omit<WelfareFundEntry, 'id'>) => void;
+  toggleWelfareFundPublish: (id: string) => void;
+  deleteWelfareFundEntry: (id: string) => void;
+
+  // Daily Wazifa & Monthly Isale Sawab Dua
+  dailyWazifas: DailyWazifaItem[];
+  wazifaIntro: string;
+  wazifaDoneKeys: string[];
+  wazifaCompletionCounts: Record<string, Record<WazifaPartKey, number>>;
+  saveDailyWazifa: (item: Omit<DailyWazifaItem, 'id'> & { id?: string }) => void;
+  toggleWazifaStatus: (id: string) => void;
+  archiveWazifa: (id: string) => void;
+  saveWazifaIntro: (text: string) => void;
+  markWazifaPartDone: (wazifaId: string, partKey: WazifaPartKey, repeatCount: number) => Promise<void>;
+  monthlyDua: MonthlyIsaleSawabDua;
+  ameenSaid: boolean;
+  saveMonthlyDua: (dua: MonthlyIsaleSawabDua) => void;
+  sayAmeenOnDua: () => Promise<void>;
+
+  // Book Quiz Sessions & Printable Certificates
+  bookQuizSessions: BookQuizSession[];
+  bookSessionWinners: BookSessionWinner[];
+  startBookQuizSession: (bookTitle: string, sessionTitle?: string) => void;
+  endBookQuizSessionAndTop10: (sessionId: string) => BookSessionWinner[];
+  toggleBookSessionCertsPublished: (sessionId: string) => void;
+  generateTop10DraftCertificates: (sessionId: string) => number;
+  quizCertificates: QuizCertificate[];
+  saveQuizCertificate: (cert: Omit<QuizCertificate, 'id'> & { id?: string }) => void;
+  toggleQuizCertificateStatus: (id: string) => void;
+  deleteQuizCertificate: (id: string) => void;
+
+  // Published Q&A Replies (Text & Audio)
+  publishedQA: PublishedQAItem[];
+  publishInquiryReply: (payload: {
+    inquiryId: string;
+    answerText: string;
+    audioFile?: File | null;
+    publishStatus: 'pending' | 'published';
+  }) => Promise<void>;
+
+  shareOnWhatsApp: (
+    title: string,
+    details: string,
+    shareType?: string,
+    shareId?: string,
+    shareSection?: string
+  ) => void;
 
   audios: AudioItem[];
   addAudio: (item: Omit<AudioItem, 'id'>) => void;
@@ -146,6 +230,34 @@ interface AppContextValue {
   addBook: (item: Omit<BookItem, 'id'>) => void;
   updateBook: (item: BookItem) => void;
   deleteBook: (id: string) => void;
+  readingProgressMap: Record<string, ReadingProgressRecord>;
+  updateBookReadingProgress: (bookId: string, lastPage: number, totalPages: number) => void;
+  toggleBookPageBookmark: (bookId: string, pageNumber: number, totalPages: number) => void;
+  readerBook: BookItem | null;
+  openBookReader: (bookId: string, previewBook?: BookItem) => void;
+  closeBookReader: () => void;
+  saveBookWithAssets: (payload: {
+    existing?: BookItem;
+    title: string;
+    author: string;
+    description: string;
+    category: string;
+    language: LanguageCode;
+    pagesCount: string;
+    totalPages: number;
+    currentStudyPages?: string;
+    isPublished: boolean;
+    isFeatured: boolean;
+    pdfFile?: File | null;
+    coverFile?: File | null;
+    externalPdfUrl?: string;
+    externalCoverUrl?: string;
+    onProgress?: (pct: number, stage: string) => void;
+  }) => Promise<BookItem>;
+  toggleBookPublished: (id: string) => Promise<void>;
+  toggleBookFeatured: (id: string) => Promise<void>;
+  deleteBookWithAssets: (id: string) => Promise<void>;
+  refreshBooks: (asAdmin?: boolean) => Promise<void>;
 
   intro: FoundationIntroData;
   updateIntro: (next: FoundationIntroData) => void;
@@ -293,6 +405,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [allAwards, setAllAwards] = useState<ParticipantAwardRecord[]>(() => getLocalAwards());
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>(() => getLocalAuditLogs());
+  const [readingProgressMap, setReadingProgressMap] = useState<Record<string, ReadingProgressRecord>>({});
+  const [activeReaderBook, setActiveReaderBook] = useState<BookItem | null>(null);
+  const [readerReturnScreen, setReaderReturnScreen] = useState<ScreenId>('book-detail');
+
+  // Reference parity states
+  const [dailyWazifas, setDailyWazifas] = useState<DailyWazifaItem[]>(() =>
+    loadStored('dailyWazifas', INITIAL_DAILY_WAZIFAS)
+  );
+  const [wazifaIntro, setWazifaIntro] = useState<string>(() =>
+    loadStored('wazifaIntro', INITIAL_WAZIFA_INTRO)
+  );
+  const [wazifaDoneKeys, setWazifaDoneKeys] = useState<string[]>(() =>
+    loadStored('wazifaDoneKeys', [])
+  );
+  const [wazifaCompletionCounts, setWazifaCompletionCounts] = useState<
+    Record<string, Record<WazifaPartKey, number>>
+  >(() => loadStored('wazifaCompletionCounts', {}));
+  const [monthlyDua, setMonthlyDua] = useState<MonthlyIsaleSawabDua>(() =>
+    loadStored('monthlyDua', INITIAL_MONTHLY_DUA)
+  );
+  const [ameenSaid, setAmeenSaid] = useState<boolean>(() => loadStored('ameenSaid', false));
+  const [bookQuizSessions, setBookQuizSessions] = useState<BookQuizSession[]>(() =>
+    loadStored('bookQuizSessions', INITIAL_BOOK_QUIZ_SESSIONS)
+  );
+  const [bookSessionWinners, setBookSessionWinners] = useState<BookSessionWinner[]>(() =>
+    loadStored('bookSessionWinners', [])
+  );
+  const [quizCertificates, setQuizCertificates] = useState<QuizCertificate[]>(() =>
+    loadStored('quizCertificates', INITIAL_QUIZ_CERTIFICATES)
+  );
+  const [welfareFunds, setWelfareFunds] = useState<WelfareFundEntry[]>(() =>
+    loadStored('welfareFunds', INITIAL_WELFARE_FUNDS)
+  );
+  const [publishedQA, setPublishedQA] = useState<PublishedQAItem[]>(() =>
+    loadStored('publishedQA', INITIAL_PUBLISHED_QA)
+  );
 
   // Admin Auth & Database Leaderboard States (strictly isolated)
   const [adminLanguage, setAdminLanguageState] = useState<AdminLanguageCode>(() => {
@@ -328,6 +476,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             name: restored.display_name,
             city: restored.city || prev.city,
           }));
+          const progress = await fetchReadingProgressForParticipant(restored.id);
+          if (mounted) {
+            setReadingProgressMap(progress);
+          }
           // Sync any submissions for this participant UUID
           if (isSupabaseConfigured) {
             const { data: subs } = await supabase
@@ -384,6 +536,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setScreen(localAuth ? 'admin-dashboard' : 'admin-login');
         }
       }
+      // 3. Load remote published/admin books if Supabase configured
+      const remoteBooks = await fetchBooksFromBackend(detectAdminRoute());
+      if (mounted && remoteBooks && remoteBooks.length > 0) {
+        setBooks(remoteBooks);
+      }
     };
 
     init();
@@ -414,6 +571,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setUserProfile((prev) => ({ ...prev, name: created.display_name, city: created.city }));
     setAllParticipants(getLocalParticipants());
     setAllAwards(getLocalAwards());
+    const progress = await fetchReadingProgressForParticipant(created.id);
+    setReadingProgressMap(progress);
     navigate('home');
   };
 
@@ -422,6 +581,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setParticipant(recovered);
     setUserProfile((prev) => ({ ...prev, name: recovered.display_name, city: recovered.city }));
     setAllParticipants(getLocalParticipants());
+    const progress = await fetchReadingProgressForParticipant(recovered.id);
+    setReadingProgressMap(progress);
     showToast(`${t.assalamuAlaikum}, ${recovered.display_name}!`);
     navigate('home');
   };
@@ -500,6 +661,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => saveStored('intro', intro), [intro]);
   useEffect(() => saveStored('leadership', leadership), [leadership]);
   useEffect(() => saveStored('inquiries', inquiries), [inquiries]);
+  useEffect(() => saveStored('dailyWazifas', dailyWazifas), [dailyWazifas]);
+  useEffect(() => saveStored('wazifaIntro', wazifaIntro), [wazifaIntro]);
+  useEffect(() => saveStored('wazifaDoneKeys', wazifaDoneKeys), [wazifaDoneKeys]);
+  useEffect(() => saveStored('wazifaCompletionCounts', wazifaCompletionCounts), [wazifaCompletionCounts]);
+  useEffect(() => saveStored('monthlyDua', monthlyDua), [monthlyDua]);
+  useEffect(() => saveStored('ameenSaid', ameenSaid), [ameenSaid]);
+  useEffect(() => saveStored('bookQuizSessions', bookQuizSessions), [bookQuizSessions]);
+  useEffect(() => saveStored('bookSessionWinners', bookSessionWinners), [bookSessionWinners]);
+  useEffect(() => saveStored('quizCertificates', quizCertificates), [quizCertificates]);
+  useEffect(() => saveStored('welfareFunds', welfareFunds), [welfareFunds]);
+  useEffect(() => saveStored('publishedQA', publishedQA), [publishedQA]);
+
+  // Handle deep-link #share= hashes
+  useEffect(() => {
+    const applyShareHash = () => {
+      if (detectAdminRoute()) return;
+      const parsed = parseShareHash(window.location.hash);
+      if (!parsed || !parsed.screen) return;
+      if (parsed.type === 'book' && parsed.id) setSelectedBookId(parsed.id);
+      if (parsed.type === 'article' && parsed.id) setSelectedArticleId(parsed.id);
+      if (parsed.type === 'poetry' && parsed.id) setSelectedPoetryId(parsed.id);
+      if (parsed.type === 'audio' && parsed.id) setCurrentAudioId(parsed.id);
+      setScreen(parsed.screen);
+    };
+    applyShareHash();
+    window.addEventListener('hashchange', applyShareHash);
+    return () => window.removeEventListener('hashchange', applyShareHash);
+  }, []);
   useEffect(() => saveStored('userProfile', userProfile), [userProfile]);
 
   const currentTrack = audios.find((a) => a.id === currentAudioId) || audios[0];
@@ -634,6 +823,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     })();
 
   const submitQuizAnswer = async (option: QuizOptionKey) => {
+    if (quiz.isActive === false) {
+      showToast(t.quizInactiveNotice, 'info');
+      return;
+    }
     if (!participant) {
       showToast('Please enter your name on the welcome screen first.', 'error');
       navigate('welcome');
@@ -1169,7 +1362,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateWelfareStatus = (
-    status: 'active' | 'paused',
+    status: 'active' | 'paused' | 'hidden',
     pausedSummary?: string,
     expectedResumption?: string,
     activeSummary?: string
@@ -1182,6 +1375,332 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeSummary: activeSummary ?? prev.activeSummary,
     }));
     showToast(adminT.toastWelfareUpdated);
+  };
+
+  const addWelfareFundEntry = (entry: Omit<WelfareFundEntry, 'id'>) => {
+    const next: WelfareFundEntry = {
+      ...entry,
+      id: `wf-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    setWelfareFunds((prev) => [next, ...prev]);
+    if (isSupabaseConfigured) {
+      void supabaseAdmin.from('welfare_fund_entries').insert({
+        entry_type: next.entryType,
+        amount: next.amount,
+        entry_date: next.entryDate,
+        note: next.note,
+        status: next.status,
+      });
+    }
+    showToast('Welfare fund entry saved.');
+  };
+
+  const toggleWelfareFundPublish = (id: string) => {
+    setWelfareFunds((prev) =>
+      prev.map((f) =>
+        f.id === id ? { ...f, status: f.status === 'published' ? 'draft' : 'published' } : f
+      )
+    );
+    showToast('Fund visibility updated.');
+  };
+
+  const deleteWelfareFundEntry = (id: string) => {
+    setWelfareFunds((prev) => prev.filter((f) => f.id !== id));
+    showToast('Fund entry deleted.', 'info');
+  };
+
+  const saveDailyWazifa = (item: Omit<DailyWazifaItem, 'id'> & { id?: string }) => {
+    const existingIdx = dailyWazifas.findIndex(
+      (w) => (item.id && w.id === item.id) || w.wazifaDate === item.wazifaDate
+    );
+    const saved: DailyWazifaItem = {
+      ...item,
+      id: item.id || (existingIdx >= 0 ? dailyWazifas[existingIdx].id : `waz-${Date.now()}`),
+      publishedAt: item.status === 'published' ? new Date().toISOString() : undefined,
+    };
+    setDailyWazifas((prev) =>
+      existingIdx >= 0 ? prev.map((w, idx) => (idx === existingIdx ? saved : w)) : [saved, ...prev]
+    );
+    if (isSupabaseConfigured) {
+      void supabaseAdmin.from('daily_wazifas').upsert(
+        {
+          wazifa_date: saved.wazifaDate,
+          title: saved.title,
+          durood_text: saved.duroodText,
+          astaghfirullah_text: saved.astaghfirullahText,
+          ayatul_kursi_text: saved.ayatulKursiText,
+          subhan_allahi_text: saved.subhanAllahiText,
+          status: saved.status,
+        },
+        { onConflict: 'wazifa_date' }
+      );
+    }
+    showToast('Daily Wazifa saved.');
+  };
+
+  const toggleWazifaStatus = (id: string) => {
+    setDailyWazifas((prev) =>
+      prev.map((w) =>
+        w.id === id
+          ? {
+              ...w,
+              status: w.status === 'published' ? 'draft' : 'published',
+              publishedAt: w.status !== 'published' ? new Date().toISOString() : w.publishedAt,
+            }
+          : w
+      )
+    );
+    showToast('Wazifa visibility updated.');
+  };
+
+  const archiveWazifa = (id: string) => {
+    setDailyWazifas((prev) => prev.map((w) => (w.id === id ? { ...w, status: 'archived' } : w)));
+    showToast('Wazifa archived (completion reports preserved).', 'info');
+  };
+
+  const saveWazifaIntro = (text: string) => {
+    setWazifaIntro(text);
+    if (isSupabaseConfigured) {
+      void supabaseAdmin.from('wazifa_introduction').upsert(
+        { singleton_key: true, intro_text: text, updated_at: new Date().toISOString() },
+        { onConflict: 'singleton_key' }
+      );
+    }
+    showToast('Wazifa introduction saved.');
+  };
+
+  const markWazifaPartDone = async (
+    wazifaId: string,
+    partKey: WazifaPartKey,
+    repeatCount: number
+  ) => {
+    const doneKey = `${wazifaId}:${partKey}`;
+    if (wazifaDoneKeys.includes(doneKey)) return;
+    setWazifaDoneKeys((prev) => [...prev, doneKey]);
+    setWazifaCompletionCounts((prev) => {
+      const existing = prev[wazifaId] || {
+        durood: 0,
+        astaghfirullah: 0,
+        ayatul_kursi: 0,
+        subhan_allahi: 0,
+      };
+      return {
+        ...prev,
+        [wazifaId]: {
+          ...existing,
+          [partKey]: (existing[partKey] || 0) + repeatCount,
+        },
+      };
+    });
+    if (isSupabaseConfigured && /^[0-9a-f-]{36}$/i.test(wazifaId)) {
+      try {
+        await supabase.rpc('mark_daily_wazifa_part', {
+          p_wazifa_id: wazifaId,
+          p_visitor_id: participant?.id || 'local-visitor',
+          p_part_key: partKey,
+        });
+      } catch {
+        // Offline safe
+      }
+    }
+    showToast(t.completedBtn);
+  };
+
+  const saveMonthlyDua = (dua: MonthlyIsaleSawabDua) => {
+    setMonthlyDua(dua);
+    if (isSupabaseConfigured) {
+      void supabaseAdmin.from('monthly_isale_sawab_dua').upsert(
+        {
+          singleton_key: true,
+          month_date: dua.monthDate,
+          title: dua.title,
+          dua_text: dua.duaText,
+          status: dua.status,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'singleton_key' }
+      );
+    }
+    showToast('Monthly Isal-e-Sawab Dua saved.');
+  };
+
+  const sayAmeenOnDua = async () => {
+    if (ameenSaid) return;
+    setAmeenSaid(true);
+    setMonthlyDua((prev) => ({ ...prev, ameenCount: prev.ameenCount + 1 }));
+    if (isSupabaseConfigured && /^[0-9a-f-]{36}$/i.test(monthlyDua.id)) {
+      try {
+        const { data } = await supabase.rpc('increment_monthly_isale_sawab_ameen', {
+          p_dua_id: monthlyDua.id,
+        });
+        if (data && typeof data === 'object' && 'ameen_count' in data) {
+          setMonthlyDua((prev) => ({
+            ...prev,
+            ameenCount: Number((data as { ameen_count: number }).ameen_count || prev.ameenCount),
+          }));
+        }
+      } catch {
+        // Offline safe
+      }
+    }
+    showToast(t.ameenSaidBtn);
+  };
+
+  const startBookQuizSession = (bookTitle: string, sessionTitle?: string) => {
+    const newSession: BookQuizSession = {
+      id: `bs-${Date.now()}`,
+      bookTitle: bookTitle.trim(),
+      sessionTitle: sessionTitle?.trim() || undefined,
+      status: 'active',
+      certificatesPublished: false,
+      startedAt: new Date().toISOString(),
+    };
+    setBookQuizSessions((prev) => [newSession, ...prev]);
+    showToast('Book quiz session started.');
+  };
+
+  const endBookQuizSessionAndTop10 = (sessionId: string): BookSessionWinner[] => {
+    const target = bookQuizSessions.find((s) => s.id === sessionId);
+    if (!target) return [];
+    const endedAt = new Date().toISOString();
+    const endedSession: BookQuizSession = { ...target, status: 'ended', endedAt };
+    const sessionNums = [
+      ...(quiz.bookSessionId === sessionId ? [quiz.sessionNumber] : []),
+      ...archivedQuizzes
+        .filter((a) => a.session.bookSessionId === sessionId)
+        .map((a) => a.session.sessionNumber),
+    ];
+    const winners = calculateBookSessionTopWinners(endedSession, participants, sessionNums);
+    setBookQuizSessions((prev) => prev.map((s) => (s.id === sessionId ? endedSession : s)));
+    setBookSessionWinners((prev) => [
+      ...winners,
+      ...prev.filter((w) => w.sessionId !== sessionId),
+    ]);
+    showToast(`Session ended. ${winners.length} Top winners calculated.`);
+    return winners;
+  };
+
+  const toggleBookSessionCertsPublished = (sessionId: string) => {
+    setBookQuizSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId ? { ...s, certificatesPublished: !s.certificatesPublished } : s
+      )
+    );
+    showToast('Session certificates visibility updated.');
+  };
+
+  const generateTop10DraftCertificates = (sessionId: string): number => {
+    const winners = bookSessionWinners.filter((w) => w.sessionId === sessionId);
+    if (!winners.length) return 0;
+    const today = getTodayIndiaDate();
+    let createdCount = 0;
+    setQuizCertificates((prev) => {
+      const next = [...prev];
+      for (const w of winners) {
+        const existsIdx = next.findIndex((c) => c.winnerId === w.id);
+        const draftCert: QuizCertificate = {
+          id: existsIdx >= 0 ? next[existsIdx].id : `cert-${Date.now()}-${w.rank}`,
+          sessionId: w.sessionId,
+          winnerId: w.id,
+          participantName: w.participantName,
+          participantNameUr: '',
+          bookName: w.bookTitle,
+          rank: String(w.rank),
+          score: w.correctAnswers,
+          totalQuestions: w.totalAnswers,
+          certificateDate: (w.sessionEndedAt || today).slice(0, 10),
+          status: 'draft',
+        };
+        if (existsIdx >= 0) next[existsIdx] = draftCert;
+        else {
+          next.unshift(draftCert);
+          createdCount += 1;
+        }
+      }
+      return next;
+    });
+    showToast('Top 10 certificates prepared as drafts.');
+    return createdCount || winners.length;
+  };
+
+  const saveQuizCertificate = (cert: Omit<QuizCertificate, 'id'> & { id?: string }) => {
+    const saved: QuizCertificate = {
+      ...cert,
+      id: cert.id || `cert-${Date.now()}`,
+    };
+    setQuizCertificates((prev) => {
+      const exists = prev.some((c) => c.id === saved.id);
+      return exists ? prev.map((c) => (c.id === saved.id ? saved : c)) : [saved, ...prev];
+    });
+    showToast(saved.status === 'published' ? 'Certificate saved & published.' : 'Certificate saved as draft.');
+  };
+
+  const toggleQuizCertificateStatus = (id: string) => {
+    setQuizCertificates((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...c, status: c.status === 'published' ? 'draft' : 'published' } : c
+      )
+    );
+    showToast('Certificate status updated.');
+  };
+
+  const deleteQuizCertificate = (id: string) => {
+    setQuizCertificates((prev) => prev.filter((c) => c.id !== id));
+    showToast('Certificate deleted.', 'info');
+  };
+
+  const publishInquiryReply: AppContextValue['publishInquiryReply'] = async ({
+    inquiryId,
+    answerText,
+    audioFile,
+    publishStatus,
+  }) => {
+    const inq = inquiries.find((i) => i.id === inquiryId);
+    if (!inq) return;
+    let audioUrl = inq.answerAudioUrl || '';
+    if (audioFile) {
+      audioUrl = await uploadFoundationMediaFile(audioFile, 'question-answers');
+    }
+
+    setInquiries((prev) =>
+      prev.map((item) =>
+        item.id === inquiryId
+          ? {
+              ...item,
+              answer: answerText.trim(),
+              answerAudioUrl: audioUrl || undefined,
+              qaStatus: publishStatus,
+            }
+          : item
+      )
+    );
+
+    const qaRecord: PublishedQAItem = {
+      id: `qa-${inquiryId}`,
+      senderName: inq.senderName,
+      contact: inq.contact,
+      question: inq.message,
+      answer: answerText.trim(),
+      answerAudioUrl: audioUrl || undefined,
+      status: publishStatus,
+      createdAt: new Date().toISOString(),
+    };
+    setPublishedQA((prev) => {
+      const exists = prev.some((q) => q.id === qaRecord.id);
+      return exists ? prev.map((q) => (q.id === qaRecord.id ? qaRecord : q)) : [qaRecord, ...prev];
+    });
+    showToast(publishStatus === 'published' ? 'Answer published to public Q&A.' : 'Saved as pending.');
+  };
+
+  const shareOnWhatsApp = (
+    title: string,
+    details: string,
+    shareType?: string,
+    shareId?: string,
+    shareSection = ''
+  ) => {
+    openWhatsAppShare(title, details, shareType, shareId, shareSection);
   };
 
   const addWelfareCampaign = (c: Omit<WelfareCampaign, 'id'>) => {
@@ -1249,7 +1768,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addBook = (item: Omit<BookItem, 'id'>) => {
-    setBooks((prev) => [{ ...item, id: `bk-${Date.now()}` }, ...prev]);
+    setBooks((prev) => [
+      {
+        ...item,
+        id: `bk-${Date.now()}`,
+        isPublished: item.isPublished !== false,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev,
+    ]);
     showToast(adminT.toastBookAdded);
   };
   const updateBook = (item: BookItem) => {
@@ -1257,6 +1784,183 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(adminT.toastBookUpdated);
   };
   const deleteBook = (id: string) => {
+    setBooks((prev) => prev.filter((b) => b.id !== id));
+    showToast(adminT.toastBookDeleted, 'info');
+  };
+
+  const refreshBooks = async (asAdmin = false) => {
+    const remote = await fetchBooksFromBackend(asAdmin);
+    if (remote && remote.length > 0) {
+      setBooks(remote);
+    }
+  };
+
+  const openBookReader = (bookId: string, previewBook?: BookItem) => {
+    if (previewBook) {
+      setReaderReturnScreen(screen);
+      setActiveReaderBook(previewBook);
+      navigate('book-reader');
+      return;
+    }
+    const found = books.find((b) => b.id === bookId) || null;
+    if (!found) return;
+    setSelectedBookId(found.id);
+    setReaderReturnScreen(screen.startsWith('admin-') ? screen : 'book-detail');
+    setActiveReaderBook(found);
+    navigate('book-reader');
+  };
+
+  const closeBookReader = () => {
+    setActiveReaderBook(null);
+    if (readerReturnScreen && readerReturnScreen !== 'book-reader') {
+      navigate(readerReturnScreen);
+    } else {
+      navigate('book-detail');
+    }
+  };
+
+  const updateBookReadingProgress = (bookId: string, lastPage: number, totalPages: number) => {
+    const pid = participant?.id || 'guest-local';
+    const existing = readingProgressMap[bookId];
+    const nextRecord: ReadingProgressRecord = {
+      bookId,
+      participantId: pid,
+      lastPage: Math.max(1, lastPage),
+      totalPages: Math.max(1, totalPages),
+      bookmarks: existing?.bookmarks || [],
+      updatedAt: new Date().toISOString(),
+    };
+    setReadingProgressMap((prev) => ({ ...prev, [bookId]: nextRecord }));
+    void persistReadingProgress(nextRecord);
+  };
+
+  const toggleBookPageBookmark = (bookId: string, pageNumber: number, totalPages: number) => {
+    const pid = participant?.id || 'guest-local';
+    const existing = readingProgressMap[bookId];
+    const currentBookmarks = existing?.bookmarks || [];
+    const exists = currentBookmarks.includes(pageNumber);
+    const nextBookmarks = exists
+      ? currentBookmarks.filter((p) => p !== pageNumber)
+      : [...currentBookmarks, pageNumber].sort((a, b) => a - b);
+
+    const nextRecord: ReadingProgressRecord = {
+      bookId,
+      participantId: pid,
+      lastPage: existing?.lastPage || pageNumber,
+      totalPages: Math.max(1, totalPages || existing?.totalPages || 1),
+      bookmarks: nextBookmarks,
+      updatedAt: new Date().toISOString(),
+    };
+    setReadingProgressMap((prev) => ({ ...prev, [bookId]: nextRecord }));
+    void persistReadingProgress(nextRecord);
+  };
+
+  const saveBookWithAssets: AppContextValue['saveBookWithAssets'] = async (payload) => {
+    if (!isAdminAuthenticated) {
+      throw new Error(adminT.toastUnauthorized);
+    }
+    const isNew = !payload.existing;
+    let pdfStoragePath = payload.existing?.pdfStoragePath || '';
+    let coverStoragePath = payload.existing?.coverStoragePath || '';
+    let coverUrl = payload.externalCoverUrl ?? payload.existing?.coverUrl ?? '';
+    let pdfUrl = payload.externalPdfUrl ?? payload.existing?.pdfUrl ?? '/sample-book.pdf';
+    let fileSizeBytes = payload.existing?.fileSizeBytes || 0;
+
+    if (payload.pdfFile) {
+      fileSizeBytes = payload.pdfFile.size;
+      const uploadedPdf = await uploadBookAssetResumable('books', payload.pdfFile, (pct) => {
+        payload.onProgress?.(pct, 'PDF');
+      });
+      pdfStoragePath = uploadedPdf.storagePath;
+      if (uploadedPdf.storagePath.startsWith('idb://')) {
+        pdfUrl = uploadedPdf.storagePath;
+      }
+    }
+
+    if (payload.coverFile) {
+      const uploadedCover = await uploadBookAssetResumable('book-covers', payload.coverFile, (pct) => {
+        payload.onProgress?.(pct, 'Cover');
+      });
+      coverStoragePath = uploadedCover.storagePath;
+      if (uploadedCover.publicUrl) {
+        coverUrl = uploadedCover.publicUrl;
+      } else if (uploadedCover.storagePath.startsWith('idb://')) {
+        coverUrl = uploadedCover.storagePath;
+      }
+    }
+
+    const draft: BookItem = {
+      id: payload.existing?.id || `bk-${Date.now()}`,
+      title: payload.title.trim(),
+      author: payload.author.trim(),
+      description: payload.description.trim(),
+      category: payload.category.trim() || 'Curriculum',
+      language: payload.language,
+      pagesCount:
+        payload.pagesCount.trim() || (payload.totalPages > 0 ? `${payload.totalPages} pp` : ''),
+      totalPages: payload.totalPages || 0,
+      currentStudyPages: payload.currentStudyPages?.trim() || undefined,
+      coverUrl,
+      pdfUrl,
+      pdfStoragePath: pdfStoragePath || undefined,
+      coverStoragePath: coverStoragePath || undefined,
+      fileSizeBytes,
+      isPublished: payload.isPublished,
+      isFeatured: payload.isFeatured,
+      createdAt: payload.existing?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    const persisted = await saveBookRecordToBackend(draft, isNew);
+    const finalBook = persisted || draft;
+
+    setBooks((prev) => {
+      if (isNew) {
+        return [finalBook, ...prev.filter((b) => b.id !== finalBook.id)];
+      }
+      return prev.map((b) => (b.id === draft.id || b.id === finalBook.id ? finalBook : b));
+    });
+
+    showToast(isNew ? adminT.toastBookAdded : adminT.toastBookUpdated);
+    return finalBook;
+  };
+
+  const toggleBookPublished = async (id: string) => {
+    if (!isAdminAuthenticated) return;
+    const target = books.find((b) => b.id === id);
+    if (!target) return;
+    const updated: BookItem = {
+      ...target,
+      isPublished: !(target.isPublished !== false),
+      updatedAt: new Date().toISOString(),
+    };
+    const saved = await saveBookRecordToBackend(updated, false);
+    const finalBook = saved || updated;
+    setBooks((prev) => prev.map((b) => (b.id === id ? finalBook : b)));
+    showToast(adminT.toastBookUpdated);
+  };
+
+  const toggleBookFeatured = async (id: string) => {
+    if (!isAdminAuthenticated) return;
+    const target = books.find((b) => b.id === id);
+    if (!target) return;
+    const updated: BookItem = {
+      ...target,
+      isFeatured: !target.isFeatured,
+      updatedAt: new Date().toISOString(),
+    };
+    const saved = await saveBookRecordToBackend(updated, false);
+    const finalBook = saved || updated;
+    setBooks((prev) => prev.map((b) => (b.id === id ? finalBook : b)));
+    showToast(adminT.toastBookUpdated);
+  };
+
+  const deleteBookWithAssets = async (id: string) => {
+    if (!isAdminAuthenticated) return;
+    const target = books.find((b) => b.id === id);
+    if (target) {
+      await deleteBookFromBackend(target);
+    }
     setBooks((prev) => prev.filter((b) => b.id !== id));
     showToast(adminT.toastBookDeleted, 'info');
   };
@@ -1404,6 +2108,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addWelfareCampaign,
         updateWelfareCampaign,
         deleteWelfareCampaign,
+        welfareFunds,
+        addWelfareFundEntry,
+        toggleWelfareFundPublish,
+        deleteWelfareFundEntry,
+        dailyWazifas,
+        wazifaIntro,
+        wazifaDoneKeys,
+        wazifaCompletionCounts,
+        saveDailyWazifa,
+        toggleWazifaStatus,
+        archiveWazifa,
+        saveWazifaIntro,
+        markWazifaPartDone,
+        monthlyDua,
+        ameenSaid,
+        saveMonthlyDua,
+        sayAmeenOnDua,
+        bookQuizSessions,
+        bookSessionWinners,
+        startBookQuizSession,
+        endBookQuizSessionAndTop10,
+        toggleBookSessionCertsPublished,
+        generateTop10DraftCertificates,
+        quizCertificates,
+        saveQuizCertificate,
+        toggleQuizCertificateStatus,
+        deleteQuizCertificate,
+        publishedQA,
+        publishInquiryReply,
+        shareOnWhatsApp,
         audios,
         addAudio,
         updateAudio,
@@ -1426,6 +2160,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addBook,
         updateBook,
         deleteBook,
+        readingProgressMap,
+        updateBookReadingProgress,
+        toggleBookPageBookmark,
+        readerBook: activeReaderBook,
+        openBookReader,
+        closeBookReader,
+        saveBookWithAssets,
+        toggleBookPublished,
+        toggleBookFeatured,
+        deleteBookWithAssets,
+        refreshBooks,
         intro,
         updateIntro,
         leadership,
